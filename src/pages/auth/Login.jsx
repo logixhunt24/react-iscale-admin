@@ -44,8 +44,10 @@ export default function Login() {
   const [success, setSuccess] =
     useState('')
 
+  // Never send a fresh login back to /logout (a browser tab can still hold that state)
+  const previous = location.state?.from?.pathname
   const from =
-    location.state?.from?.pathname || '/'
+    previous && previous !== '/logout' ? previous : '/'
 
   useEffect(() => {
     if (isAuthenticated) {
