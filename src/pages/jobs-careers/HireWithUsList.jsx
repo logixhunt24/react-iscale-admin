@@ -445,7 +445,7 @@ export default function HireWithUsList() {
           <div className="bg-white dark:bg-[#13111c] rounded-lg shadow-xl w-full max-w-lg overflow-hidden flex flex-col border border-slate-200 dark:border-gray-800">
             <div className="p-4 bg-[#144f36] text-white flex justify-between items-center">
               <h3 className="font-bold text-lg">
-                {selectedForm.orgName || selectedForm.organizationName || selectedForm.m_hf_orgName || selectedForm.companyName || 'Organization Details'}
+                {selectedForm.organization_name || selectedForm.orgName || selectedForm.organizationName || selectedForm.m_hf_orgName || selectedForm.companyName || 'Organization Details'}
               </h3>
               <button 
                 onClick={() => {
@@ -463,31 +463,31 @@ export default function HireWithUsList() {
                 <div>
                   <p className="text-slate-500 dark:text-slate-400 text-xs mb-1 font-bold">Organization Name</p>
                   <p className="font-semibold text-slate-800 dark:text-slate-200">
-                    {selectedForm.orgName || selectedForm.organizationName || selectedForm.m_hf_orgName || selectedForm.companyName || '-'}
+                    {selectedForm.organization_name || selectedForm.orgName || selectedForm.organizationName || selectedForm.m_hf_orgName || selectedForm.companyName || '-'}
                   </p>
                 </div>
                 <div>
                   <p className="text-slate-500 dark:text-slate-400 text-xs mb-1 font-bold">Organization Type</p>
                   <p className="font-semibold text-slate-800 dark:text-slate-200">
-                    {selectedForm.orgType || selectedForm.organizationType || selectedForm.m_hf_orgType || selectedForm.type || '-'}
+                    {selectedForm.organization_type || selectedForm.orgType || selectedForm.organizationType || selectedForm.m_hf_orgType || selectedForm.type || '-'}
                   </p>
                 </div>
                 <div>
                   <p className="text-slate-500 dark:text-slate-400 text-xs mb-1 font-bold">HR Email</p>
                   <p className="font-semibold text-slate-800 dark:text-slate-200 break-all">
-                    {selectedForm.hrEmail || selectedForm.email || selectedForm.m_hf_email || '-'}
+                    {[selectedForm.hr_email_1, selectedForm.hr_email_2].filter(Boolean).join(', ') || selectedForm.hrEmail || selectedForm.email || selectedForm.m_hf_email || '-'}
                   </p>
                 </div>
                 <div>
                   <p className="text-slate-500 dark:text-slate-400 text-xs mb-1 font-bold">Contact No.</p>
                   <p className="font-semibold text-slate-800 dark:text-slate-200">
-                    {selectedForm.contactNo || selectedForm.contact || selectedForm.phone || selectedForm.mobile || '-'}
+                    {selectedForm.hr_contact_no || selectedForm.contactNo || selectedForm.contact || selectedForm.phone || selectedForm.mobile || '-'}
                   </p>
                 </div>
                 <div>
                   <p className="text-slate-500 dark:text-slate-400 text-xs mb-1 font-bold">Whatsapp No.</p>
                   <p className="font-semibold text-slate-800 dark:text-slate-200">
-                    {selectedForm.whatsappNo || selectedForm.altContactNo || selectedForm.whatsapp || '-'}
+                    {selectedForm.whatsapp_no || selectedForm.whatsappNo || selectedForm.altContactNo || selectedForm.whatsapp || '-'}
                   </p>
                 </div>
                 <div>
@@ -520,7 +520,7 @@ export default function HireWithUsList() {
           <div className="bg-white dark:bg-[#13111c] rounded-lg shadow-xl w-full max-w-2xl overflow-hidden flex flex-col border border-slate-200 dark:border-gray-800">
             <div className="p-4 bg-[#144f36] text-white flex justify-between items-center">
               <h3 className="font-bold text-lg">
-                {selectedForm.orgName || selectedForm.organizationName || selectedForm.m_hf_orgName || selectedForm.companyName || 'Description'}
+                {selectedForm.organization_name || selectedForm.orgName || selectedForm.organizationName || selectedForm.m_hf_orgName || selectedForm.companyName || 'Description'}
               </h3>
               <button 
                 onClick={() => {
