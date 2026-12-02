@@ -15,6 +15,9 @@ export default function ContactQueriesList() {
 
   // Search, View, and Status Modal states
   const [searchQuery, setSearchQuery] = useState('')
+  const [fromDateInput, setFromDateInput] = useState('')
+  const [toDateInput, setToDateInput] = useState('')
+  const [dateRange, setDateRange] = useState({ from: '', to: '' }) // applied on Filter click
   const [selectedQuery, setSelectedQuery] = useState(null)
   const [isViewModalOpen, setIsViewModalOpen] = useState(false)
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false)
@@ -203,8 +206,34 @@ export default function ContactQueriesList() {
     const message = getFieldStr(['message', 'm_cq_message', 'm_message', 'desc', 'description', 'query']).toLowerCase();
     const q = searchQuery.toLowerCase();
 
-    return name.includes(q) || mobile.includes(q) || email.includes(q) || subject.includes(q) || message.includes(q);
+    if (!(name.includes(q) || mobile.includes(q) || email.includes(q) || subject.includes(q) || message.includes(q))) return false;
+
+    if (dateRange.from || dateRange.to) {
+      const d = new Date(row.createdAt || row.date);
+      if (isNaN(d.getTime())) return false;
+      // local calendar day as YYYY-MM-DD, comparable with the <input type="date"> values
+      const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (dateRange.from && day < dateRange.from) return false;
+      if (dateRange.to && day > dateRange.to) return false;
+    }
+    return true;
   });
+
+  const applyDateFilter = () => {
+    if (fromDateInput && toDateInput && fromDateInput > toDateInput) {
+      window.customAlert('From Date cannot be after To Date')
+      return
+    }
+    setDateRange({ from: fromDateInput, to: toDateInput })
+    setCurrentPage(1)
+  }
+
+  const resetDateFilter = () => {
+    setFromDateInput('')
+    setToDateInput('')
+    setDateRange({ from: '', to: '' })
+    setCurrentPage(1)
+  }
 
   const indexOfLastEntry = currentPage * entriesPerPage
   const indexOfFirstEntry = indexOfLastEntry - entriesPerPage
@@ -215,6 +244,24 @@ export default function ContactQueriesList() {
     <div className="h-full animate-fade-in-up">
       <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 transition-colors overflow-hidden flex flex-col h-full">
         <CardHeader title="Contact Queries" />
+
+        {/* Date filter */}
+        <div className="p-4 border-b border-slate-200 dark:border-gray-800/50 bg-[#f6f6ff] dark:bg-[#1f1b2e]">
+          <div className="flex flex-wrap gap-4 items-end">
+            <div className="flex-1 min-w-[200px]">
+              <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">From Date</label>
+              <input type="date" value={fromDateInput} max={toDateInput || undefined} onChange={(e) => setFromDateInput(e.target.value)} className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-[#144f36] focus:ring-1 focus:ring-[#144f36]" />
+            </div>
+            <div className="flex-1 min-w-[200px]">
+              <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">To Date</label>
+              <input type="date" value={toDateInput} min={fromDateInput || undefined} onChange={(e) => setToDateInput(e.target.value)} className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-[#144f36] focus:ring-1 focus:ring-[#144f36]" />
+            </div>
+            <div className="flex gap-2">
+              <ThemeButton onClick={applyDateFilter} variant="solid-green">Filter</ThemeButton>
+              <ThemeButton onClick={resetDateFilter} variant="outline-green">Reset</ThemeButton>
+            </div>
+          </div>
+        </div>
 
         <div className="p-4 flex-1 flex flex-col">
           <div className="flex flex-col sm:flex-row justify-between items-center mb-4">
