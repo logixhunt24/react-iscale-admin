@@ -85,6 +85,15 @@ const TABS = [
     ],
   },
   {
+    name: 'Enrollment Popup',
+    fields: [
+      f('Popup Enabled', { options: ['Enable', 'Disable'], label: 'Show popup on website' }),
+      f('Popup First Delay', { number: true, label: 'First popup appears after (seconds)' }),
+      f('Popup Visible Time', { number: true, label: 'Each popup stays visible for (seconds)' }),
+      f('Popup Gap Time', { number: true, label: 'Wait before the next popup (seconds)' }),
+    ],
+  },
+  {
     name: 'Live Class',
     fields: [f('Api Key', { label: 'API Key' }), f('Api Secret', { label: 'API Secret', secret: true }), f('Email Address')],
   },
@@ -114,7 +123,9 @@ function SettingField({ field, value, changed, onChange }) {
       ) : (
         <div className="relative">
           <input
-            type={field.secret && !show ? 'password' : 'text'}
+            type={field.secret && !show ? 'password' : field.number ? 'number' : 'text'}
+            min={field.number ? 1 : undefined}
+            step={field.number ? 'any' : undefined}
             value={value}
             onChange={(e) => onChange(e.target.value)}
             autoComplete={field.secret ? 'new-password' : 'off'}
