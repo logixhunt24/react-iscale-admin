@@ -78,13 +78,14 @@ export default function AppReviews() {
 
   return (
     <div className="h-full animate-fade-in-up flex flex-col min-h-0">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden flex-1 flex flex-col min-h-0">
-        <div className="bg-[#144f36] rounded-t-2xl p-5 shadow-md">
+      <div className="bg-[#144f36] rounded-2xl p-5 shadow-md mb-5">
           <h2 className="text-white font-bold tracking-wide text-2xl">Mobile App Reviews</h2>
           <p className="text-white/80 text-sm mt-1">
             Ratings and comments students submitted in the app. Nothing here appears on the website until you click <b>Show on website</b>.
           </p>
         </div>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden flex-1 flex flex-col min-h-0">
 
         <div className="p-6 flex-1 flex flex-col min-h-0">
           <div className="flex flex-wrap gap-3 mb-4">

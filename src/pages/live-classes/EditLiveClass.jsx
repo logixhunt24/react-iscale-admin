@@ -113,8 +113,7 @@ export default function EditLiveClass() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden w-full">
-        <div className="bg-[#144f36] p-5 flex justify-between items-center rounded-t-2xl shadow-md relative overflow-hidden group">
+      <div className="bg-[#144f36] p-5 flex justify-between items-center rounded-2xl shadow-md relative overflow-hidden group mb-5">
           <h2 className="text-xl font-bold text-white tracking-tight">Edit Live Class</h2>
           <Link 
             to={'/live-classes'}
@@ -123,6 +122,8 @@ export default function EditLiveClass() {
             Go Back
           </Link>
         </div>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden w-full">
 
         {fetching ? (
           <div className="p-8 text-center text-slate-500 font-medium">Loading details...</div>

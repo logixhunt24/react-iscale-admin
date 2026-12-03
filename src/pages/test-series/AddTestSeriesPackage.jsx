@@ -146,8 +146,7 @@ export default function AddTestSeriesPackage() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden w-full">
-        <div className="p-4 flex justify-between items-center flex-wrap gap-4 bg-[#144f36] text-white rounded-t-2xl">
+      <div className="p-4 flex justify-between items-center flex-wrap gap-4 bg-[#144f36] text-white rounded-2xl mb-5">
           <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
             {isEditing ? 'Edit Package' : 'Add New Package'}
           </h2>
@@ -158,6 +157,8 @@ export default function AddTestSeriesPackage() {
             <span>↩ Back</span>
           </Link>
         </div>
+
+      <div className="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden w-full">
 
         <form onSubmit={handleSubmit} className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">
@@ -326,7 +327,7 @@ export default function AddTestSeriesPackage() {
             </button>
             <Link
               to={'/test-series/packages'}
-              className="inline-block flex-1 bg-[#d87025] text-white px-8 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#b55d1f] transition-colors"
+              className="inline-block text-center flex-1 bg-[#d87025] text-white px-8 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#b55d1f] transition-colors"
             >
               Cancel
             </Link>

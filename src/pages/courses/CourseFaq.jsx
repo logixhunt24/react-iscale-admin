@@ -166,13 +166,14 @@ const handleDeleteFaq = async (faqId) => {
 
   return (
     <div className="animate-fade-in-up">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 flex flex-col min-h-[600px]">
-        <div className="p-4 flex justify-between items-center flex-wrap gap-4 bg-[#144f36] text-white rounded-t-2xl">
+      <div className="p-4 flex justify-between items-center flex-wrap gap-4 bg-[#144f36] text-white rounded-2xl mb-5">
           <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">Courses FAQ</h2>
           <Link to={'/courses/all'} className="bg-white text-[#144f36] shadow-sm hover:shadow hover:bg-emerald-50 px-4 py-2 rounded-full text-sm font-medium hover:bg-[#0f3d2a] transition-colors flex items-center gap-2">
             <span>+ Back To Course List</span>
           </Link>
         </div>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 flex flex-col min-h-[600px]">
 
         <div className="p-4 flex-1 flex flex-col gap-4">
 

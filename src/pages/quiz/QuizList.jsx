@@ -102,20 +102,20 @@ export default function QuizList() {
   }
 
   return (
-    <div className="min-h-screen bg-[#eaf3f8] p-4 font-sans animate-fade-in-up">
+    <div className="h-full animate-fade-in-up">
       {/* Top Header */}
-      <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4 mb-5 flex justify-between items-center">
-        <h2 className="text-slate-800 font-bold text-xl">Quizzes - {packageTitle}</h2>
+      <div className="bg-white hover:bg-slate-50 text-[#144f36] px-5 py-2 rounded-full text-sm font-bold shadow-sm transition-all inline-flex items-center gap-2">
+        <h2 className="text-white font-bold tracking-wide text-xl">Quizzes - {packageTitle}</h2>
         <div className="flex gap-2">
           <Link
             to={`/quiz/add/${packageId}`} state={{ packageTitle }}
-            className="bg-[#144f36] hover:bg-[#0f3d2a] text-white px-4 py-2 rounded text-sm font-semibold shadow-sm transition-colors flex items-center gap-1"
+            className="bg-white hover:bg-slate-50 text-[#144f36] px-5 py-2 rounded-full text-sm font-bold shadow-sm transition-all inline-flex items-center gap-2"
           >
             <span>+ Add New Quiz</span>
           </Link>
           <button
             onClick={() => navigate(-1)}
-            className="bg-slate-500 hover:bg-slate-600 text-white px-4 py-2 rounded text-sm font-semibold shadow-sm transition-colors"
+            className="bg-white hover:bg-slate-50 text-[#144f36] px-5 py-2 rounded-full text-sm font-bold shadow-sm transition-all inline-flex items-center gap-2"
           >
             ↩ Back
           </button>

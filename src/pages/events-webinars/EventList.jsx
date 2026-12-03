@@ -224,6 +224,7 @@ export default function EventList() {
                       <span className="text-[10px] flex flex-col leading-[0.5]"><span className="text-white/50">▲</span><span>▼</span></span>
                     </div>
                   </th>
+                  <th className="px-4 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">Enrolled</th>
                   <th className="px-4 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">Event Status</th>
                   <th className="px-4 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">Status</th>
                   <th className="px-4 py-3 font-bold whitespace-nowrap">Action</th>
@@ -232,11 +233,11 @@ export default function EventList() {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="8" className="text-center py-8">Loading...</td>
+                    <td colSpan="9" className="text-center py-8">Loading...</td>
                   </tr>
                 ) : data.length === 0 ? (
                   <tr>
-                    <td colSpan="8" className="text-center py-8">No events found</td>
+                    <td colSpan="9" className="text-center py-8">No events found</td>
                   </tr>
                 ) : (
                   currentEntries.map((row, index) => {
@@ -280,6 +281,7 @@ export default function EventList() {
                           )}
                         </td>
                         <td className="px-4 py-4 border-r border-slate-200 dark:border-gray-800/50 align-middle text-center">{order}</td>
+                        <td className="px-4 py-4 border-r border-slate-200 dark:border-gray-800/50 align-middle text-center">{row.enrolled_count ?? 0}</td>
                         <td className="px-4 py-4 border-r border-slate-200 dark:border-gray-800/50 align-middle text-center">
                           <button className="bg-[#144f36] text-white px-3 py-1.5 rounded-full text-xs font-medium shadow-sm">
                             {eventStatus !== '-' ? eventStatus : 'Event'}

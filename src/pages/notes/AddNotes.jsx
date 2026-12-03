@@ -143,8 +143,7 @@ export default function AddNotes() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden w-full mx-auto">
-        <div className="p-4 border-b border-slate-200 bg-[#144f36] flex justify-between items-center">
+      <div className="p-4 border-b border-slate-200 bg-[#144f36] flex justify-between items-center rounded-2xl mb-5">
           <h2 className="text-xl font-bold tracking-tight text-white">{isEditing ? 'Edit Notes' : 'Add New Notes'}</h2>
           <Link 
             to={'/notes/all'}
@@ -153,6 +152,8 @@ export default function AddNotes() {
             <span>↩ Back</span>
           </Link>
         </div>
+
+      <div className="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden w-full mx-auto">
 
         <form onSubmit={handleSubmit} className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">

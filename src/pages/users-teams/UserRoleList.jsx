@@ -175,9 +175,7 @@ export default function UserRoleList() {
     <div className="h-full animate-fade-in-up flex flex-col">
 
 
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 flex flex-col h-full w-full overflow-hidden">
-        {/* Header - Success Story Theme */}
-        <div className="p-4 flex justify-between items-center bg-gradient-to-r from-[#144f36] to-[#1a6545]">
+      <div className="p-4 flex justify-between items-center bg-gradient-to-r from-[#144f36] to-[#1a6545] rounded-2xl mb-5">
           <div className="flex items-center">
             <div className="w-1.5 h-6 bg-white rounded-full mr-3"></div>
             <h2 className="text-xl font-bold text-white tracking-tight">All Users List</h2>
@@ -189,6 +187,8 @@ export default function UserRoleList() {
             <span>+ Add New User</span>
           </Link>
         </div>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 flex flex-col w-full overflow-hidden">
 
         <div className="p-4 flex-1 flex flex-col lg:flex-row gap-6 overflow-y-auto">
           

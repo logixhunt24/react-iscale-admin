@@ -131,13 +131,13 @@ export default function QuizResults() {
   const ready = !!(quizId || packageId)
 
   return (
-    <div className="min-h-screen bg-[#eaf3f8] p-4 font-sans animate-fade-in-up space-y-5">
-      <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4 flex flex-wrap justify-between items-center gap-3">
-        <h2 className="text-slate-800 font-bold text-xl">Test Series Results &amp; Leaderboard</h2>
+    <div className="h-full animate-fade-in-up space-y-5">
+      <div className="bg-white hover:bg-slate-50 text-[#144f36] px-5 py-2 rounded-full text-sm font-bold shadow-sm transition-all inline-flex items-center gap-2">
+        <h2 className="text-white font-bold tracking-wide text-xl">Test Series Results &amp; Leaderboard</h2>
         <button
           onClick={exportCsv}
           disabled={!ready || total === 0}
-          className="bg-[#144f36] hover:bg-[#0f3d2a] text-white px-4 py-2 rounded text-sm font-semibold shadow-sm transition-colors flex items-center gap-2 disabled:opacity-50"
+          className="bg-white hover:bg-slate-50 text-[#144f36] px-5 py-2 rounded-full text-sm font-bold shadow-sm transition-all inline-flex items-center gap-2"
         >
           <Download size={14} /> Export CSV
         </button>

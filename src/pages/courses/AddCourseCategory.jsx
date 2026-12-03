@@ -170,10 +170,7 @@ export default function AddCourseCategory() {
 }
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden flex flex-col">
-        
-        {/* Header */}
-        <div className="bg-[#144f36] rounded-t-2xl p-5 flex justify-between items-center shadow-md relative overflow-hidden group">
+      <div className="bg-[#144f36] rounded-2xl p-5 flex justify-between items-center shadow-md relative overflow-hidden group mb-5">
           <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] pointer-events-none"></div>
           <div className="absolute -right-10 -top-10 w-40 h-40 bg-white dark:bg-[#13111c]/10 rounded-full blur-2xl group-hover:bg-white dark:bg-[#13111c]/20 transition-all duration-700 pointer-events-none"></div>
           
@@ -192,6 +189,8 @@ export default function AddCourseCategory() {
             <span>Back to List</span>
           </Link>
         </div>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden flex flex-col">
 
         {/* Form */}
         <div className="p-6">

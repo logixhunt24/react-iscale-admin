@@ -4,6 +4,7 @@ import { Camera } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { BASE_URL } from '../../config/api'
+import RichTextEditor from '../../components/common/RichTextEditor'
 
 export default function AddEvent() {
   const navigate = useNavigate()
@@ -76,6 +77,10 @@ export default function AddEvent() {
       const token = localStorage.getItem('token');
       const data = new FormData();
       const keyMap = {
+        m_event_description: 'm_event_desc',
+        m_event_enrolled: 'm_event_no_of_enroll',
+        m_event_contact: 'm_event_contact_no',
+        m_event_whatsapp: 'm_event_whatsapp_no',
         m_event_start_date: 'm_event_date_start',
         m_event_end_date: 'm_event_date_end',
         m_event_start_time: 'm_event_time_start',
@@ -91,7 +96,7 @@ export default function AddEvent() {
         let val = formData[key];
 
         // Sanitize optional numeric fields if they are empty
-        if (['m_event_order', 'm_event_enrolled'].includes(backendKey)) {
+        if (['m_event_order', 'm_event_no_of_enroll'].includes(backendKey)) {
           if (val === "" || val === null || val === undefined || val === "NaN") {
             val = 0;
           } else {
@@ -106,7 +111,7 @@ export default function AddEvent() {
         data.append('m_event_banner', file);
       }
       if (pdfFile) {
-        data.append('m_event_pdf', pdfFile);
+        data.append('m_event_file', pdfFile);
       }
 
       const res = await axios.post(`${BASE_URL}/myadmin/event/add-event`, data, {
@@ -184,14 +189,15 @@ export default function AddEvent() {
               </label>
               <div className="relative">
                 <input 
-                  type="text" 
+                  type="date" 
                   name="m_event_start_date"
                   value={formData.m_event_start_date}
+                  onClick={(e) => e.currentTarget.showPicker?.()}
                   onChange={handleChange}
-                  placeholder="mm/dd/yyyy"
-                  className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10"
+                  onClick={(e) => e.currentTarget.showPicker?.()}
+                  className="w-full [&::-webkit-calendar-picker-indicator]:opacity-0 border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400">📅</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 pointer-events-none">📅</span>
               </div>
             </div>
             <div>
@@ -200,14 +206,15 @@ export default function AddEvent() {
               </label>
               <div className="relative">
                 <input 
-                  type="text" 
+                  type="date" 
                   name="m_event_end_date"
                   value={formData.m_event_end_date}
+                  onClick={(e) => e.currentTarget.showPicker?.()}
                   onChange={handleChange}
-                  placeholder="mm/dd/yyyy"
-                  className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10"
+                  onClick={(e) => e.currentTarget.showPicker?.()}
+                  className="w-full [&::-webkit-calendar-picker-indicator]:opacity-0 border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400">📅</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 pointer-events-none">📅</span>
               </div>
             </div>
             <div>
@@ -216,14 +223,14 @@ export default function AddEvent() {
               </label>
               <div className="relative">
                 <input 
-                  type="text" 
+                  type="time" 
                   name="m_event_start_time"
                   value={formData.m_event_start_time}
+                  onClick={(e) => e.currentTarget.showPicker?.()}
                   onChange={handleChange}
-                  placeholder="--:-- --"
-                  className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10 placeholder:text-slate-500"
+                  className="w-full [&::-webkit-calendar-picker-indicator]:opacity-0 border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10 placeholder:text-slate-500"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400">🕒</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 pointer-events-none">🕒</span>
               </div>
             </div>
             <div>
@@ -232,14 +239,14 @@ export default function AddEvent() {
               </label>
               <div className="relative">
                 <input 
-                  type="text" 
+                  type="time" 
                   name="m_event_end_time"
                   value={formData.m_event_end_time}
+                  onClick={(e) => e.currentTarget.showPicker?.()}
                   onChange={handleChange}
-                  placeholder="--:-- --"
-                  className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10 placeholder:text-slate-500"
+                  className="w-full [&::-webkit-calendar-picker-indicator]:opacity-0 border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10 placeholder:text-slate-500"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400">🕒</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 pointer-events-none">🕒</span>
               </div>
             </div>
           </div>
@@ -387,9 +394,8 @@ export default function AddEvent() {
               <div>
                 <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">Status</label>
                 <select name="m_event_status" value={formData.m_event_status} onChange={handleChange} className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 bg-[#f6f6ff] dark:bg-[#1f1b2e] text-slate-800 dark:text-slate-200">
-                  <option value="Active">Active</option>
-                  <option value="In-Active">In-Active</option>
-                  <option value="Inactive">Inactive</option>
+                  <option value="1">Active</option>
+                  <option value="0">In-Active</option>
                 </select>
               </div>
             </div>
@@ -412,60 +418,11 @@ export default function AddEvent() {
 
           <div className="mb-5">
             <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">Description</label>
-            <div className="border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded overflow-hidden">
-              <div className="bg-[#f8fafc] dark:bg-[#13111c] border-b border-slate-300 dark:border-slate-600 p-2 flex flex-wrap gap-2 text-sm text-slate-600 dark:text-slate-400">
-                <button className="px-2 hover:bg-slate-200 rounded">File</button>
-                <button className="px-2 hover:bg-slate-200 rounded">Edit</button>
-                <button className="px-2 hover:bg-slate-200 rounded">View</button>
-                <button className="px-2 hover:bg-slate-200 rounded">Insert</button>
-                <button className="px-2 hover:bg-slate-200 rounded">Format</button>
-                <button className="px-2 hover:bg-slate-200 rounded">Tools</button>
-                <button className="px-2 hover:bg-slate-200 rounded">Table</button>
-                <div className="flex-1"></div>
-                <button className="px-2 py-1 bg-[#f6f6ff] dark:bg-[#1f1b2e] border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded text-blue-600 flex items-center gap-1">
-                  <span className="text-xs">⚡</span> Upgrade
-                </button>
-              </div>
-              <div className="bg-[#f8fafc] dark:bg-[#13111c] border-b border-slate-300 dark:border-slate-600 p-2 flex flex-wrap gap-2 items-center text-slate-600 dark:text-slate-400 border-t-0">
-                <button className="p-1 hover:bg-slate-200 rounded">↶</button>
-                <button className="p-1 hover:bg-slate-200 rounded">↷</button>
-                <div className="w-px h-4 bg-slate-300 mx-1"></div>
-                <select className="border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-2 py-1 text-xs bg-[#f6f6ff] dark:bg-[#1f1b2e] w-24">
-                  <option>Paragraph</option>
-                </select>
-                <select className="border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-2 py-1 text-xs bg-[#f6f6ff] dark:bg-[#1f1b2e] w-24">
-                  <option>System Font</option>
-                </select>
-                <select className="border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-2 py-1 text-xs bg-[#f6f6ff] dark:bg-[#1f1b2e] w-16">
-                  <option>12pt</option>
-                </select>
-                <div className="w-px h-4 bg-slate-300 mx-1"></div>
-                <button className="p-1 hover:bg-slate-200 rounded font-bold">B</button>
-                <button className="p-1 hover:bg-slate-200 rounded italic">I</button>
-                <button className="p-1 hover:bg-slate-200 rounded underline">U</button>
-                <button className="p-1 hover:bg-slate-200 rounded line-through">S</button>
-                <div className="w-px h-4 bg-slate-300 mx-1"></div>
-                <button className="p-1 hover:bg-slate-200 rounded">🔗</button>
-                <button className="p-1 hover:bg-slate-200 rounded">🖼️</button>
-                <button className="p-1 hover:bg-slate-200 rounded">▶️</button>
-                <button className="p-1 hover:bg-slate-200 rounded">⊞</button>
-              </div>
-              <textarea 
-                name="m_event_description"
-                value={formData.m_event_description}
-                onChange={handleChange}
-                placeholder="Enter Event Description"
-                rows={12}
-                className="w-full p-4 outline-none resize-none placeholder:text-slate-600 dark:text-slate-400 bg-transparent text-slate-800 dark:text-slate-200"
-              ></textarea>
-              <div className="bg-[#f6f6ff] dark:bg-[#1f1b2e] border-t border-slate-300 dark:border-slate-600 p-1 px-3 flex justify-between items-center text-xs text-slate-600 dark:text-slate-400">
-                <span>p</span>
-                <div className="flex items-center gap-2">
-                  <span>{formData.m_event_description.split(/\s+/).filter(w=>w).length} words</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-200">tiny</span>
-                </div>
-              </div>
-            </div>
+            <RichTextEditor
+              value={formData.m_event_description}
+              placeholder="Enter Event Description"
+              onChange={(html) => setFormData(prev => ({ ...prev, m_event_description: html }))}
+            />
           </div>
 
           <div className="flex gap-4">
@@ -479,7 +436,7 @@ export default function AddEvent() {
             </button>
             <Link
               to={'/events/list'}
-              className="inline-block flex-1 bg-[#d87025] text-white px-8 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#b55d1f] transition-colors"
+              className="inline-block text-center flex-1 bg-[#d87025] text-white px-8 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#b55d1f] transition-colors"
             >
               Cancel
             </Link>

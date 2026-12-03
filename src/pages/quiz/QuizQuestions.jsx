@@ -200,10 +200,10 @@ export default function QuizQuestions() {
   }
 
   return (
-    <div className="min-h-screen bg-[#eaf3f8] p-4 font-sans animate-fade-in-up space-y-5">
-      <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4 flex justify-between items-center">
-        <h2 className="text-slate-800 font-bold text-xl">Questions - {quizTitle}</h2>
-        <button onClick={() => navigate(-1)} className="bg-slate-500 hover:bg-slate-600 text-white px-4 py-2 rounded text-sm font-semibold shadow-sm transition-colors">
+    <div className="h-full animate-fade-in-up space-y-5">
+      <div className="bg-white hover:bg-slate-50 text-[#144f36] px-5 py-2 rounded-full text-sm font-bold shadow-sm transition-all inline-flex items-center gap-2">
+        <h2 className="text-white font-bold tracking-wide text-xl">Questions - {quizTitle}</h2>
+        <button onClick={() => navigate(-1)} className="bg-white hover:bg-slate-50 text-[#144f36] px-5 py-2 rounded-full text-sm font-bold shadow-sm transition-all inline-flex items-center gap-2">
           ↩ Back
         </button>
       </div>

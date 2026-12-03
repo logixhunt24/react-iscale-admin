@@ -334,11 +334,8 @@ export default function AddCourseTopic() {
   }
 
   return (
-    <div className="min-h-screen bg-[#eaf3f8] p-4 sm:p-6 font-sans">
-      <div className="bg-white rounded-2xl shadow-md border border-slate-100 w-full overflow-hidden flex flex-col">
-        
-        {/* Header */}
-        <div className="bg-[#144f36] rounded-t-2xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center shadow-md relative overflow-hidden group">
+    <div className="h-full animate-fade-in-up">
+      <div className="bg-[#144f36] rounded-2xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center shadow-md relative overflow-hidden group mb-5">
           <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] pointer-events-none"></div>
           <div className="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-2xl group-hover:bg-white/20 transition-all duration-700 pointer-events-none"></div>
           
@@ -362,6 +359,8 @@ export default function AddCourseTopic() {
             )}
           </div>
         </div>
+
+      <div className="bg-white rounded-2xl shadow-md border border-slate-100 w-full overflow-hidden flex flex-col">
 
         {/* Form Body */}
         <div className="p-6 sm:p-8 bg-white">

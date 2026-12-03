@@ -66,13 +66,14 @@ export default function CompetitionsList() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden flex flex-col h-full">
-        <div className="p-4 flex justify-between items-center bg-[#144f36] dark:bg-[#0f3d2a] rounded-t-2xl">
+      <div className="p-4 flex justify-between items-center bg-[#144f36] dark:bg-[#0f3d2a] rounded-2xl mb-5">
           <h2 className="text-xl font-bold tracking-tight text-white">Competitions</h2>
           <Link to="/competitions/add" className="bg-white text-[#144f36] px-4 py-2 rounded-full text-sm font-bold hover:bg-slate-100 transition-colors shadow-sm">
             + Add New
           </Link>
         </div>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden flex flex-col">
 
         <div className="p-4 flex-1 flex flex-col">
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">

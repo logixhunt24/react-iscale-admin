@@ -177,7 +177,7 @@ export default function CertificateRequests() {
   return (
     <div className="h-full animate-fade-in-up">
       {/* Title Card */}
-      <div className="bg-[#144f36] rounded-t-2xl p-5 flex justify-between items-center shadow-md mb-5">
+      <div className="bg-[#144f36] rounded-2xl p-5 flex justify-between items-center shadow-md mb-5">
         <h2 className="text-white font-bold tracking-tight text-xl">Course Request</h2>
       </div>
 

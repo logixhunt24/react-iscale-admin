@@ -1,7 +1,21 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import axios from 'axios'
 import { BASE_URL } from '../../config/api'
+
+const JoditEditor = lazy(() => import('jodit-react'))
+
+// Rich-text editor options for the description
+const EDITOR_CONFIG = {
+  readonly: false,
+  height: 320,
+  placeholder: 'Write the description here...',
+  toolbarAdaptive: true,
+  askBeforePasteHTML: false,
+  askBeforePasteFromWord: false,
+  defaultActionOnPaste: 'insert_clear_html',
+  buttons: 'bold,italic,underline,strikethrough,|,ul,ol,|,font,fontsize,brush,paragraph,|,align,|,link,table,hr,|,undo,redo,|,eraser,source,fullsize',
+}
 
 export default function AddLeadGenerate() {
   const navigate = useNavigate()
@@ -172,14 +186,14 @@ export default function AddLeadGenerate() {
 
           <div className="mb-5">
             <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">Description</label>
-            <textarea 
-              name="m_lg_desc"
-              value={formData.m_lg_desc}
-              onChange={handleChange}
-              placeholder="Enter HTML description here..."
-              rows={6}
-              className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-[#144f36] focus:ring-1 focus:ring-[#144f36] resize-none"
-            />
+            <Suspense fallback={<div className="h-[320px] rounded border border-slate-300 flex items-center justify-center text-sm text-slate-500">Loading editor...</div>}>
+              {/* onBlur (not onChange) keeps the cursor from jumping while typing */}
+              <JoditEditor
+                value={formData.m_lg_desc}
+                config={EDITOR_CONFIG}
+                onBlur={(html) => setFormData(prev => ({ ...prev, m_lg_desc: html }))}
+              />
+            </Suspense>
           </div>
 
           <div className="mb-5">

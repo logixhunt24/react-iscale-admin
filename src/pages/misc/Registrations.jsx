@@ -493,7 +493,7 @@ export default function Registrations() {
   return (
     <div className="h-full animate-fade-in-up">
       {/* Title */}
-      <div className="bg-[#144f36] rounded-t-2xl p-5 flex justify-between items-center shadow-md mb-5">
+      <div className="bg-[#144f36] rounded-2xl p-5 flex justify-between items-center shadow-md mb-5">
         <h2 className="text-white font-bold tracking-tight text-xl">Purchased Courses List</h2>
       </div>
 

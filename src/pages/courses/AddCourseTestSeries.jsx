@@ -256,7 +256,7 @@ export default function AddCourseTestSeries() {
             </button>
             <Link
               to={`/courses/test-series/${id}`}
-              className="inline-block flex-1 bg-[#d87025] text-white px-8 py-2.5 rounded-lg text-sm font-bold hover:bg-[#b55d1f] transition-colors shadow-md"
+              className="inline-block text-center flex-1 bg-[#d87025] text-white px-8 py-2.5 rounded-lg text-sm font-bold hover:bg-[#b55d1f] transition-colors shadow-md"
             >
               Cancel
             </Link>

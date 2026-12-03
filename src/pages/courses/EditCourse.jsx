@@ -4,6 +4,8 @@ import { BASE_URL } from '../../config/api';
 import { useNavigate, useParams, useLocation, Link } from 'react-router-dom';
 import { getImageUrl } from '../../utils/imageUtils';
 import ToggleSwitch from '../../components/common/ToggleSwitch';
+import RichTextEditor from '../../components/common/RichTextEditor';
+import CardHeader from '../../components/ui/CardHeader';
 
 export default function EditCourse() {
   const { id } = useParams();
@@ -363,20 +365,14 @@ export default function EditCourse() {
   };
 
   return (
-    <div className="min-h-screen bg-[#eaf3f8] p-4 font-sans">
-      <div className="bg-white rounded shadow-sm border border-slate-200 max-w-7xl mx-auto">
-        <div className="bg-[#144f36] rounded-t p-5 flex justify-between items-center shadow-md relative overflow-hidden group">
-          <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] pointer-events-none"></div>
-          <div className="absolute -right-10 -top-10 w-40 h-40 bg-white dark:bg-[#13111c]/10 rounded-full blur-2xl group-hover:bg-white dark:bg-[#13111c]/20 transition-all duration-700 pointer-events-none"></div>
-          <div className="flex items-center relative z-10">
-            <div className="w-1.5 h-7 bg-white dark:bg-[#13111c]/90 rounded-full mr-4 shadow-[0_0_12px_rgba(255,255,255,0.9)] hidden sm:block"></div>
-            <h2 className="text-white font-bold tracking-wide text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]">Edit Course</h2>
-          </div>
-          <Link to={'/courses/all'} className="bg-white hover:bg-slate-50 text-[#144f36] px-5 py-2.5 rounded-full text-sm font-bold shadow-sm transition-all flex items-center gap-2 relative z-10 hover:shadow hover:-translate-y-0.5">
+    <div className="h-full animate-fade-in-up">
+      <CardHeader className="rounded-2xl mb-5" title="Edit Course">
+        <Link to={'/courses/all'} className="bg-white hover:bg-slate-50 text-[#144f36] px-5 py-2.5 rounded-full text-sm font-bold shadow-sm transition-all flex items-center gap-2 hover:shadow hover:-translate-y-0.5">
             <span>↩ Back</span>
           </Link>
-        </div>
-        
+      </CardHeader>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden flex flex-col">
         <div className="p-6">
           {/* Basic Info */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
@@ -717,7 +713,7 @@ export default function EditCourse() {
 
           <div className="mb-6">
             <label className="block text-[13px] font-bold text-slate-800 mb-1">Course Description</label>
-            <textarea id="m_course_description" rows="6" value={courseData.m_course_description} onChange={handleChange} placeholder="Enter Course Description" className="w-full border border-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-[#144f36] focus:ring-1 focus:ring-[#144f36]"></textarea>
+            <RichTextEditor value={courseData.m_course_description} placeholder="Enter Course Description" onChange={(html) => setCourseData(prev => ({ ...prev, m_course_description: html }))} />
           </div>
 
           {/* Action Buttons */}

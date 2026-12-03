@@ -5,8 +5,6 @@ import { BASE_URL } from '../../config/api'
 import { useNavigate, Link } from 'react-router-dom'
 import { Eye, Trash2, Search, Download, Copy, FileSpreadsheet, FileText, Printer } from 'lucide-react'
 
-const TOTAL_ENTRIES_MOCK = 53547
-
 export default function AnalyticsList() {
   const [currentPage, setCurrentPage] = useState(1)
   const [entriesPerPage, setEntriesPerPage] = useState(50)
@@ -14,95 +12,81 @@ export default function AnalyticsList() {
   // Filter States
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
-  const [leadGenerate, setLeadGenerate] = useState('--Select Lead Generate--')
+  const [leadGenerate, setLeadGenerate] = useState('')
   const [searchName, setSearchName] = useState('')
 
   const [appliedFilters, setAppliedFilters] = useState({
     fromDate: '',
     toDate: '',
-    leadGenerate: '--Select Lead Generate--',
+    leadGenerate: '',
     searchName: ''
   })
   
   const [templates, setTemplates] = useState([])
+  const [forms, setForms] = useState([])
+  const [total, setTotal] = useState(0)
+  const [refreshKey, setRefreshKey] = useState(0)
   const navigate = useNavigate()
 
+  const authCfg = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+
+  const filterParams = () => {
+    const p = new URLSearchParams()
+    if (appliedFilters.searchName) p.append('keyword', appliedFilters.searchName)
+    if (appliedFilters.leadGenerate) p.append('lead_id', appliedFilters.leadGenerate)
+    if (appliedFilters.fromDate) p.append('fromDate', appliedFilters.fromDate)
+    if (appliedFilters.toDate) p.append('toDate', appliedFilters.toDate)
+    return p
+  }
+
+  const toRow = (item) => ({
+    _id: item._id,
+    lead: item.data_lead_id?.m_lg_title || item.m_lg_title || 'Lead Data',
+    name: item.data_name || 'N/A',
+    mobile: item.data_mobile || 'N/A',
+    email: item.data_email || 'N/A',
+    whatsapp: item.data_whatsapp || 'N/A',
+    date: new Date(item.createdAt).toLocaleDateString('en-GB').replaceAll('/', '-'),
+  })
+
+  // The lead forms that still exist, for the dropdown
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const token = localStorage.getItem('token')
-        const res = await axios.get(`${BASE_URL}/myadmin/data-analytics/all`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
-        if (res.data?.status && res.data.data) {
-          const formattedData = res.data.data.map(item => ({
-            _id: item._id,
-            lead: item.m_lg_title || 'Lead Data',
-            name: item.data_name || 'N/A',
-            mobile: item.data_mobile || 'N/A',
-            email: item.data_email || 'N/A',
-            gender: item.data_gender || 'N/A',
-            date: new Date(item.createdAt).toLocaleDateString('en-GB').replace(/\//g, '-'),
-            originalDate: item.createdAt
-          }))
-          setTemplates(formattedData)
-        }
-      } catch (err) {
-        console.error("Failed to load analytics", err)
-      }
-    }
-    fetchData()
+    axios.get(`${BASE_URL}/myadmin/lead-generate/all?page=1&limit=1000`, authCfg())
+      .then(res => setForms(res.data?.data || []))
+      .catch(() => {})
   }, [])
 
-  const filteredTemplates = useMemo(() => {
-    return templates.filter(t => {
-      let match = true
-      if (appliedFilters.searchName && !t.name.toLowerCase().includes(appliedFilters.searchName.toLowerCase())) match = false
-      if (appliedFilters.leadGenerate !== '--Select Lead Generate--' && t.lead !== appliedFilters.leadGenerate) match = false
-      
-      if (appliedFilters.fromDate) {
-        const fromTime = new Date(`${appliedFilters.fromDate}T00:00:00`).getTime();
-        const itemTime = new Date(t.originalDate).getTime();
-        if (itemTime < fromTime) match = false;
-      }
-      
-      if (appliedFilters.toDate) {
-        const toTime = new Date(`${appliedFilters.toDate}T23:59:59`).getTime();
-        const itemTime = new Date(t.originalDate).getTime();
-        if (itemTime > toTime) match = false;
-      }
+  // One page of submissions, filtered and paged by the server
+  useEffect(() => {
+    const params = filterParams()
+    params.append('page', currentPage)
+    params.append('limit', entriesPerPage)
+    axios.get(`${BASE_URL}/myadmin/data-analytics/all?${params.toString()}`, authCfg())
+      .then(res => {
+        if (res.data?.status) {
+          setTemplates((res.data.data || []).map(toRow))
+          setTotal(res.data.pagination?.totalRecords || 0)
+        }
+      })
+      .catch(err => console.error('Failed to load lead data', err))
+  }, [currentPage, entriesPerPage, appliedFilters, refreshKey])
 
-      return match
-    })
-  }, [templates, appliedFilters])
-
-  const isFiltered = appliedFilters.searchName || appliedFilters.leadGenerate !== '--Select Lead Generate--' || appliedFilters.fromDate || appliedFilters.toDate
-
-  const currentTotal = isFiltered ? filteredTemplates.length : TOTAL_ENTRIES_MOCK
+  const currentTotal = total
   const TOTAL_PAGES = Math.ceil(currentTotal / entriesPerPage) || 1
-
   const startIndex = (currentPage - 1) * entriesPerPage
-  const endIndex = Math.min(startIndex + entriesPerPage, currentTotal)
+  const endIndex = startIndex + templates.length
 
-  const currentData = useMemo(() => {
-    if (filteredTemplates.length === 0) return []
-    const numItems = Math.min(entriesPerPage, currentTotal - startIndex)
-    
-    return Array.from({ length: numItems }, (_, i) => {
-      const template = filteredTemplates[i % filteredTemplates.length]
-      return {
-        _id: template._id,
-        id: startIndex + i + 1,
-        sno: startIndex + i + 1,
-        leadName: template.lead,
-        fullName: template.name,
-        mobile: template.mobile,
-        email: template.email,
-        gender: template.gender,
-        createdAt: template.date
-      }
-    })
-  }, [filteredTemplates, startIndex, entriesPerPage, currentTotal])
+  const currentData = useMemo(() => templates.map((t, i) => ({
+    _id: t._id,
+    id: startIndex + i + 1,
+    sno: startIndex + i + 1,
+    fullName: t.name,
+    mobile: t.mobile,
+    email: t.email,
+    whatsapp: t.whatsapp,
+    leadName: t.lead,
+    createdAt: t.date,
+  })), [templates, startIndex])
 
   const getPageNumbers = () => {
     let startPage = Math.max(1, currentPage - 2)
@@ -125,28 +109,39 @@ export default function AnalyticsList() {
   const handleReset = () => {
     setFromDate('')
     setToDate('')
-    setLeadGenerate('--Select Lead Generate--')
+    setLeadGenerate('')
     setSearchName('')
     setAppliedFilters({
       fromDate: '',
       toDate: '',
-      leadGenerate: '--Select Lead Generate--',
+      leadGenerate: '',
       searchName: ''
     })
     setCurrentPage(1)
   }
 
-  const handleExport = () => {
-    const headers = ['S.No.', 'Lead Name', 'Full Name', 'Mobile', 'Email', 'Gender', 'CreatedAt']
+  const handleExport = async () => {
+    let rows = []
+    try {
+      const params = filterParams()
+      params.append('page', 1)
+      params.append('limit', 100000)
+      const res = await axios.get(`${BASE_URL}/myadmin/data-analytics/all?${params.toString()}`, authCfg())
+      rows = (res.data?.data || []).map(toRow)
+    } catch (err) {
+      await window.customAlert('Failed to export')
+      return
+    }
+    const headers = ['S.No.', 'Full Name', 'Mobile', 'WhatsApp Number', 'Email', 'Lead Generator', 'CreatedAt']
     const csvRows = [headers.join(',')]
-    filteredTemplates.forEach((template, i) => {
+    rows.forEach((template, i) => {
       const values = [
         i + 1,
-        `"${template.lead}"`,
         `"${template.name}"`,
         `"${template.mobile}"`,
+        `"${template.whatsapp}"`,
         `"${template.email}"`,
-        template.gender,
+        `"${template.lead}"`,
         template.date
       ]
       csvRows.push(values.join(','))
@@ -171,7 +166,7 @@ export default function AnalyticsList() {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.data?.status || res.status === 200 || res.status === 204) {
-        setTemplates(prev => prev.filter(t => t._id !== id));
+        setRefreshKey(k => k + 1);
       }
     } catch (err) {
       console.error("Failed to delete record", err);
@@ -183,7 +178,7 @@ export default function AnalyticsList() {
     <div className="h-full animate-fade-in-up flex flex-col gap-4">
       {/* Top Header */}
       <div className="bg-[#144f36] dark:bg-[#0f3d2a] rounded-xl shadow-sm border border-[#144f36] p-4">
-        <h2 className="text-lg font-bold text-white tracking-tight">Analytics List</h2>
+        <h2 className="text-lg font-bold text-white tracking-tight">Lead Generation List</h2>
       </div>
 
       {/* Filters */}
@@ -218,21 +213,17 @@ export default function AnalyticsList() {
               onChange={(e) => setLeadGenerate(e.target.value)}
               className="w-full border border-slate-300 dark:border-gray-700 rounded px-3 py-2 text-sm outline-none bg-white dark:bg-[#13111c] focus:border-[#144f36] focus:ring-1 focus:ring-[#144f36]"
             >
-              <option>--Select Lead Generate--</option>
-              <option>A.I. Full Course (Free) | Master AI Tools & Core Concepts Notes</option>
-              <option>Advanced AI Full Course (100% FREE) 2026 | Download PDF</option>
-              <option>AI Masterclass | Tools & Prompt Notes</option>
-              <option>Data Analyst Course Form</option>
-              <option>Prompt Engineering Full Course | Beginner To Pro</option>
+              <option value="">--Select Lead Generate--</option>
+              {forms.map(form => <option key={form._id} value={form._id}>{form.m_lg_title}</option>)}
             </select>
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
           <div>
-            <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">Search By Name</label>
+            <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">Search</label>
             <input 
               type="text" 
-              placeholder="Search..."
+              placeholder="Search name, mobile, WhatsApp no. or email"
               value={searchName}
               onChange={(e) => setSearchName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
@@ -296,11 +287,11 @@ export default function AnalyticsList() {
               <thead className="bg-[#1e405a] text-white border-b border-slate-200 dark:border-gray-800">
                 <tr>
                   <th className="px-4 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">S.No.</th>
-                  <th className="px-4 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">Lead Name</th>
-                  <th className="px-4 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">Full Name</th>
+                                    <th className="px-4 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">Full Name</th>
                   <th className="px-4 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">Mobile</th>
+                  <th className="px-4 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">WhatsApp Number</th>
                   <th className="px-4 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">Email</th>
-                  <th className="px-4 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">Gender</th>
+                  <th className="px-4 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">Lead Generator</th>
                   <th className="px-4 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">CreatedAt</th>
                   <th className="px-4 py-3 font-bold whitespace-nowrap">Action</th>
                 </tr>
@@ -309,11 +300,11 @@ export default function AnalyticsList() {
                 {currentData.length > 0 ? currentData.map((row) => (
                   <tr key={row.id} className={`border-b border-slate-200 dark:border-gray-800/50 hover:bg-slate-50 dark:bg-[#1f1b2e]/50 bg-white dark:bg-[#1f1b2e]`}>
                     <td className="px-4 py-3 border-r border-slate-200 dark:border-gray-800/50 align-middle">{row.sno}</td>
-                    <td className="px-4 py-3 border-r border-slate-200 dark:border-gray-800/50 align-middle">{row.leadName}</td>
                     <td className="px-4 py-3 border-r border-slate-200 dark:border-gray-800/50 align-middle">{row.fullName}</td>
                     <td className="px-4 py-3 border-r border-slate-200 dark:border-gray-800/50 align-middle">{row.mobile}</td>
+                    <td className="px-4 py-3 border-r border-slate-200 dark:border-gray-800/50 align-middle">{row.whatsapp}</td>
                     <td className="px-4 py-3 border-r border-slate-200 dark:border-gray-800/50 align-middle">{row.email}</td>
-                    <td className="px-4 py-3 border-r border-slate-200 dark:border-gray-800/50 align-middle">{row.gender}</td>
+                    <td className="px-4 py-3 border-r border-slate-200 dark:border-gray-800/50 align-middle">{row.leadName}</td>
                     <td className="px-4 py-3 border-r border-slate-200 dark:border-gray-800/50 align-middle">{row.createdAt}</td>
                     <td className="px-4 py-3 align-middle">
                       <div className="flex gap-2">

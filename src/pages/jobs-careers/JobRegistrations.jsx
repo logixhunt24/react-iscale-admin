@@ -201,7 +201,7 @@ export default function JobRegistrations() {
   return (
     <div className="h-full animate-fade-in-up">
       {/* Title Card */}
-      <div className="bg-[#144f36] rounded-t-2xl p-5 flex justify-between items-center shadow-md relative overflow-hidden group mb-5">
+      <div className="bg-[#144f36] rounded-2xl p-5 flex justify-between items-center shadow-md relative overflow-hidden group mb-5">
         <h2 className="text-white font-bold tracking-tight text-xl relative z-10">Job Applications List</h2>
       </div>
 

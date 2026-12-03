@@ -4,36 +4,45 @@ import { Camera } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { BASE_URL } from '../../config/api'
+import RichTextEditor from '../../components/common/RichTextEditor'
+
+// A saved "10:00 AM" -> "10:00" (what a time input understands)
+const to24h = (t) => {
+  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i.exec(String(t || '').trim());
+  if (!m) return '';
+  let h = parseInt(m[1], 10);
+  if (m[3]) h = (h % 12) + (m[3].toUpperCase() === 'PM' ? 12 : 0);
+  return `${String(h).padStart(2, '0')}:${m[2]}`;
+};
 
 export default function EditEvent() {
   const navigate = useNavigate()
   const location = useLocation()
   const { id } = useParams()
-  const eventData = location.state?.eventData || {}
-  
   const [categories, setCategories] = useState([])
-  
+
   const [formData, setFormData] = useState({
-    m_event_category: (eventData.m_event_category?._id || eventData.m_event_category) || (eventData.category?._id || eventData.category) || '',
-    m_event_title: eventData.m_event_title || eventData.title || eventData.eventTitle || '',
-    m_event_start_date: eventData.m_event_date_start || eventData.m_event_start_date || '',
-    m_event_end_date: eventData.m_event_date_end || eventData.m_event_end_date || '',
-    m_event_start_time: eventData.m_event_time_start || eventData.m_event_start_time || '',
-    m_event_end_time: eventData.m_event_time_end || eventData.m_event_end_time || '',
-    m_event_skill_level: eventData.m_event_skill_level || 'Beginner',
-    m_event_certificate: eventData.m_event_certificate || 'yes',
-    m_event_language: eventData.m_event_lang || eventData.m_event_language || 'English',
-    m_event_enrolled: eventData.m_event_enrolled || '',
-    m_event_youtube: eventData.m_event_url || eventData.m_event_youtube || '',
-    m_event_meeting_link: eventData.m_event_link || eventData.m_event_meeting_link || '',
-    m_event_host_name: eventData.m_event_host || eventData.m_event_host_name || '',
-    m_event_contact: eventData.m_event_contact || '',
-    m_event_whatsapp: eventData.m_event_whatsapp || '',
-    m_event_order: eventData.m_event_order || eventData.order || '',
-    m_event_status: eventData.m_event_status || eventData.status || 'Active',
-    m_event_description: eventData.m_event_description || ''
+    m_event_category: '',
+    m_event_title: '',
+    m_event_start_date: '',
+    m_event_end_date: '',
+    m_event_start_time: '',
+    m_event_end_time: '',
+    m_event_skill_level: 'Beginner',
+    m_event_certificate: 'yes',
+    m_event_language: 'English',
+    m_event_enrolled: '',
+    m_event_youtube: '',
+    m_event_meeting_link: '',
+    m_event_host_name: '',
+    m_event_contact: '',
+    m_event_whatsapp: '',
+    m_event_order: '',
+    m_event_status: '1',
+    m_event_description: ''
   })
-  
+
+  const [currentBanner, setCurrentBanner] = useState('')
   const [file, setFile] = useState(null)
   const [pdfFile, setPdfFile] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -41,6 +50,40 @@ export default function EditEvent() {
   useEffect(() => {
     fetchCategories()
   }, [])
+
+  // The stored event, so the form is filled even when the page is opened by its URL
+  useEffect(() => {
+    const token = localStorage.getItem('token')
+    axios.get(`${BASE_URL}/myadmin/event/get-event/${id}`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(res => {
+        const e = res.data?.data
+        if (!e) return
+        setCurrentBanner(e.m_event_banner || '')
+        const day = (d) => (d ? String(d).slice(0, 10) : '')
+        const str = (v) => (v === undefined || v === null ? '' : String(v))
+        setFormData({
+          m_event_category: str(e.m_event_category?._id || e.m_event_category),
+          m_event_title: e.m_event_title || '',
+          m_event_start_date: day(e.m_event_date_start),
+          m_event_end_date: day(e.m_event_date_end),
+          m_event_start_time: to24h(e.m_event_time_start),
+          m_event_end_time: to24h(e.m_event_time_end),
+          m_event_skill_level: e.m_event_skill_level || 'Beginner',
+          m_event_certificate: e.m_event_certificate || 'yes',
+          m_event_language: e.m_event_lang || 'English',
+          m_event_enrolled: str(e.m_event_no_of_enroll),
+          m_event_youtube: e.m_event_url || '',
+          m_event_meeting_link: e.m_event_link || '',
+          m_event_host_name: e.m_event_host || '',
+          m_event_contact: str(e.m_event_contact_no),
+          m_event_whatsapp: str(e.m_event_whatsapp_no),
+          m_event_order: str(e.m_event_order),
+          m_event_status: e.m_event_status === 0 ? '0' : '1',
+          m_event_description: e.m_event_desc || ''
+        })
+      })
+      .catch(err => console.error('Error loading event:', err))
+  }, [id])
 
   const fetchCategories = async () => {
     try {
@@ -80,6 +123,10 @@ export default function EditEvent() {
       const token = localStorage.getItem('token');
       const data = new FormData();
       const keyMap = {
+        m_event_description: 'm_event_desc',
+        m_event_enrolled: 'm_event_no_of_enroll',
+        m_event_contact: 'm_event_contact_no',
+        m_event_whatsapp: 'm_event_whatsapp_no',
         m_event_start_date: 'm_event_date_start',
         m_event_end_date: 'm_event_date_end',
         m_event_start_time: 'm_event_time_start',
@@ -95,7 +142,7 @@ export default function EditEvent() {
         let val = formData[key];
 
         // Sanitize optional numeric fields if they are empty
-        if (['m_event_order', 'm_event_enrolled'].includes(backendKey)) {
+        if (['m_event_order', 'm_event_no_of_enroll'].includes(backendKey)) {
           if (val === "" || val === null || val === undefined || val === "NaN") {
             val = 0;
           } else {
@@ -110,7 +157,7 @@ export default function EditEvent() {
         data.append('m_event_banner', file);
       }
       if (pdfFile) {
-        data.append('m_event_pdf', pdfFile);
+        data.append('m_event_file', pdfFile);
       }
 
       let res;
@@ -194,14 +241,15 @@ export default function EditEvent() {
               </label>
               <div className="relative">
                 <input 
-                  type="text" 
+                  type="date" 
                   name="m_event_start_date"
                   value={formData.m_event_start_date}
+                  onClick={(e) => e.currentTarget.showPicker?.()}
                   onChange={handleChange}
-                  placeholder="mm/dd/yyyy"
-                  className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10"
+                  onClick={(e) => e.currentTarget.showPicker?.()}
+                  className="w-full [&::-webkit-calendar-picker-indicator]:opacity-0 border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400">📅</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 pointer-events-none">📅</span>
               </div>
             </div>
             <div>
@@ -210,14 +258,15 @@ export default function EditEvent() {
               </label>
               <div className="relative">
                 <input 
-                  type="text" 
+                  type="date" 
                   name="m_event_end_date"
                   value={formData.m_event_end_date}
+                  onClick={(e) => e.currentTarget.showPicker?.()}
                   onChange={handleChange}
-                  placeholder="mm/dd/yyyy"
-                  className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10"
+                  onClick={(e) => e.currentTarget.showPicker?.()}
+                  className="w-full [&::-webkit-calendar-picker-indicator]:opacity-0 border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400">📅</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 pointer-events-none">📅</span>
               </div>
             </div>
             <div>
@@ -226,14 +275,14 @@ export default function EditEvent() {
               </label>
               <div className="relative">
                 <input 
-                  type="text" 
+                  type="time" 
                   name="m_event_start_time"
                   value={formData.m_event_start_time}
+                  onClick={(e) => e.currentTarget.showPicker?.()}
                   onChange={handleChange}
-                  placeholder="--:-- --"
-                  className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10 placeholder:text-slate-500"
+                  className="w-full [&::-webkit-calendar-picker-indicator]:opacity-0 border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10 placeholder:text-slate-500"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400">🕒</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 pointer-events-none">🕒</span>
               </div>
             </div>
             <div>
@@ -242,14 +291,14 @@ export default function EditEvent() {
               </label>
               <div className="relative">
                 <input 
-                  type="text" 
+                  type="time" 
                   name="m_event_end_time"
                   value={formData.m_event_end_time}
+                  onClick={(e) => e.currentTarget.showPicker?.()}
                   onChange={handleChange}
-                  placeholder="--:-- --"
-                  className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10 placeholder:text-slate-500"
+                  className="w-full [&::-webkit-calendar-picker-indicator]:opacity-0 border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 pr-10 placeholder:text-slate-500"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400">🕒</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 pointer-events-none">🕒</span>
               </div>
             </div>
           </div>
@@ -397,17 +446,16 @@ export default function EditEvent() {
               <div>
                 <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">Status</label>
                 <select name="m_event_status" value={formData.m_event_status} onChange={handleChange} className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 bg-[#f6f6ff] dark:bg-[#1f1b2e] text-slate-800 dark:text-slate-200">
-                  <option value="Active">Active</option>
-                  <option value="In-Active">In-Active</option>
-                  <option value="Inactive">Inactive</option>
+                  <option value="1">Active</option>
+                  <option value="0">In-Active</option>
                 </select>
               </div>
             </div>
             <div>
               <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">Event Banner ( 800px X 450px )</label>
-              {eventData.m_event_banner && !file && (
+              {currentBanner && !file && (
                 <div className="mb-2 w-full h-24 rounded overflow-hidden border border-slate-200">
-                  <img src={eventData.m_event_banner} alt="Current banner" className="w-full h-full object-cover" />
+                  <img src={currentBanner} alt="Current banner" className="w-full h-full object-cover" />
                 </div>
               )}
               {file && (
@@ -424,7 +472,7 @@ export default function EditEvent() {
                 />
                 <button className="bg-[#428bca] text-white px-6 py-2 rounded flex items-center justify-center gap-2 hover:bg-[#3071a9] transition-colors w-full">
                   <Camera size={18} />
-                  <span>{file ? file.name : (eventData.m_event_banner ? 'Change Banner' : 'Choose Banner')}</span>
+                  <span>{file ? file.name : (currentBanner ? 'Change Banner' : 'Choose Banner')}</span>
                 </button>
               </div>
             </div>
@@ -432,61 +480,11 @@ export default function EditEvent() {
 
           <div className="mb-5">
             <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">Description</label>
-            <div className="border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded overflow-hidden">
-              <div className="bg-[#f8fafc] dark:bg-[#13111c] border-b border-slate-300 dark:border-slate-600 p-2 flex flex-wrap gap-2 text-sm text-slate-600 dark:text-slate-400">
-                <button className="px-2 hover:bg-slate-200 rounded">File</button>
-                <button className="px-2 hover:bg-slate-200 rounded">Edit</button>
-                <button className="px-2 hover:bg-slate-200 rounded">View</button>
-                <button className="px-2 hover:bg-slate-200 rounded">Insert</button>
-                <button className="px-2 hover:bg-slate-200 rounded">Format</button>
-                <button className="px-2 hover:bg-slate-200 rounded">Tools</button>
-                <button className="px-2 hover:bg-slate-200 rounded">Table</button>
-                <div className="flex-1"></div>
-                <button className="px-2 py-1 bg-[#f6f6ff] dark:bg-[#1f1b2e] border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded text-blue-600 flex items-center gap-1">
-                  <span className="text-xs">⚡</span> Upgrade
-                </button>
-              </div>
-              <div className="bg-[#f8fafc] dark:bg-[#13111c] border-b border-slate-300 dark:border-slate-600 p-2 flex flex-wrap gap-2 items-center text-slate-600 dark:text-slate-400 border-t-0">
-                <button className="p-1 hover:bg-slate-200 rounded">↶</button>
-                <button className="p-1 hover:bg-slate-200 rounded">↷</button>
-                <div className="w-px h-4 bg-slate-300 mx-1"></div>
-                <select className="border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-2 py-1 text-xs bg-[#f6f6ff] dark:bg-[#1f1b2e] w-24">
-                  <option>Paragraph</option>
-                </select>
-                <select className="border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-2 py-1 text-xs bg-[#f6f6ff] dark:bg-[#1f1b2e] w-24">
-                  <option>System Font</option>
-                </select>
-                <select className="border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-2 py-1 text-xs bg-[#f6f6ff] dark:bg-[#1f1b2e] w-16">
-                  <option>12pt</option>
-                </select>
-                <div className="w-px h-4 bg-slate-300 mx-1"></div>
-                <button className="p-1 hover:bg-slate-200 rounded font-bold">B</button>
-                <button className="p-1 hover:bg-slate-200 rounded italic">I</button>
-                <button className="p-1 hover:bg-slate-200 rounded underline">U</button>
-                <button className="p-1 hover:bg-slate-200 rounded line-through">S</button>
-                <div className="w-px h-4 bg-slate-300 mx-1"></div>
-                {/* Random editor icons mock */}
-                <button className="p-1 hover:bg-slate-200 rounded">🔗</button>
-                <button className="p-1 hover:bg-slate-200 rounded">🖼️</button>
-                <button className="p-1 hover:bg-slate-200 rounded">▶️</button>
-                <button className="p-1 hover:bg-slate-200 rounded">⊞</button>
-              </div>
-              <textarea 
-                name="m_event_description"
-                value={formData.m_event_description}
-                onChange={handleChange}
-                placeholder="Enter Event Description"
-                rows={12}
-                className="w-full p-4 outline-none resize-none placeholder:text-slate-600 dark:text-slate-400 bg-transparent text-slate-800 dark:text-slate-200"
-              ></textarea>
-              <div className="bg-[#f6f6ff] dark:bg-[#1f1b2e] border-t border-slate-300 dark:border-slate-600 p-1 px-3 flex justify-between items-center text-xs text-slate-600 dark:text-slate-400">
-                <span>p</span>
-                <div className="flex items-center gap-2">
-                  <span>{formData.m_event_description.split(/\s+/).filter(w=>w).length} words</span>
-                  <span className="font-bold text-slate-800 dark:text-slate-200">tiny</span>
-                </div>
-              </div>
-            </div>
+            <RichTextEditor
+              value={formData.m_event_description}
+              placeholder="Enter Event Description"
+              onChange={(html) => setFormData(prev => ({ ...prev, m_event_description: html }))}
+            />
           </div>
 
           <div className="flex gap-4">

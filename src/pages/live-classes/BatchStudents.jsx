@@ -64,13 +64,14 @@ export default function BatchStudents() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden w-full">
-        <div className="bg-[#144f36] p-5 flex justify-between items-center rounded-t-2xl shadow-md">
+      <div className="bg-[#144f36] p-5 flex justify-between items-center rounded-2xl shadow-md mb-5">
           <h2 className="text-xl font-bold text-white tracking-tight">Batch Students</h2>
           <Link to="/batch" className="inline-block bg-green-600 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-green-700 transition-colors">
             Go Back
           </Link>
         </div>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden w-full">
 
         {loading ? (
           <div className="p-6 text-sm">Loading...</div>

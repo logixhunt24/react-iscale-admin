@@ -114,13 +114,14 @@ export default function NotesCategory() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden flex flex-col h-full">
-        <div className="p-4 flex justify-between items-center bg-[#144f36] text-white">
+      <div className="p-4 flex justify-between items-center bg-[#144f36] text-white rounded-2xl mb-5">
           <h2 className="text-xl font-bold tracking-tight text-white">Notes Category List</h2>
           <Link to={'/notes/category/add'} className="bg-white/10 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-white/20 transition-colors flex items-center gap-2 border border-white/30">
             <span>+ Add New</span>
           </Link>
         </div>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden flex flex-col">
 
         <div className="p-4 flex-1 flex flex-col bg-white">
           <div className="flex flex-col sm:flex-row justify-between items-center mb-4">

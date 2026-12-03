@@ -187,7 +187,7 @@ export default function CourseTrainingHighlights() {
   return (
     <div className="h-full animate-fade-in-up">
       {/* Top Header */}
-      <div className="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden max-w-6xl mx-auto mb-5">
+      <div className="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden mb-5">
         <div className="p-4 flex justify-between items-center flex-wrap gap-4 bg-[#144f36] text-white rounded-t-2xl">
           <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">Course Highlights</h2>
           <Link 
@@ -204,7 +204,7 @@ export default function CourseTrainingHighlights() {
       </div>
 
       {/* Add / Edit Form */}
-      <div className="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden max-w-6xl mx-auto mb-5">
+      <div className="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden mb-5">
         <div className="p-4 bg-[#144f36] rounded-t-2xl">
           <h3 className="text-lg font-bold tracking-tight text-white">
             {editingId ? 'Edit Training Highlight' : 'Add Training Highlight'}
@@ -289,7 +289,7 @@ export default function CourseTrainingHighlights() {
       </div>
 
       {/* Training Highlights List Table */}
-      <div className="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden max-w-6xl mx-auto">
+      <div className="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
         <div className="p-4 bg-[#144f36] rounded-t-2xl">
           <h3 className="text-lg font-bold tracking-tight text-white">Training Highlights List</h3>
         </div>

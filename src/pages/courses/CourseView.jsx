@@ -73,7 +73,7 @@ export default function CourseView() {
 
   return (
     <div className="animate-fade-in-up bg-[#f6f6ff] dark:bg-[#13111c] min-h-screen">
-      <div className="bg-[#144f36] rounded-t-2xl p-5 flex justify-between items-center shadow-md relative overflow-hidden">
+      <div className="bg-[#144f36] rounded-2xl p-5 flex justify-between items-center shadow-md relative overflow-hidden mb-5">
         <h2 className="text-white font-bold tracking-wide text-2xl relative z-10">Course Details Preview</h2>
         <button onClick={() => navigate(-1)} className="bg-white hover:bg-slate-50 text-[#144f36] px-5 py-2 rounded-full text-sm font-bold shadow-sm transition-all relative z-10">
           ↩ Back

@@ -144,7 +144,7 @@ export default function CourseFeatures() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-[#144f36] rounded-t-2xl p-5 flex justify-between items-center shadow-md relative overflow-hidden group">
+      <div className="bg-[#144f36] rounded-2xl p-5 flex justify-between items-center shadow-md relative overflow-hidden group mb-5">
           <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] pointer-events-none"></div>
           
           <div className="flex items-center relative z-10">

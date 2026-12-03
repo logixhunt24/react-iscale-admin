@@ -118,18 +118,17 @@ export default function AddQuiz() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="p-4 flex justify-between items-center bg-white border-b border-slate-200">
-          <h2 className="text-lg font-bold text-slate-800">{isEditing ? 'Edit Quiz' : 'Add New Quiz'}</h2>
-          <Link
-            to={`/quiz/list/${packageId}`} state={{ packageTitle, courseId }}
-            className="bg-[#144f36] hover:bg-[#0f3d2a] text-white px-4 py-1.5 rounded text-sm font-medium transition-colors flex items-center gap-1"
-          >
-            ↩ Back
-          </Link>
-        </div>
+      <div className="bg-[#144f36] rounded-2xl p-5 shadow-md mb-5 flex flex-wrap justify-between items-center gap-3">
+        <h2 className="text-white font-bold tracking-wide text-xl">{isEditing ? 'Edit Quiz' : 'Add New Quiz'}</h2>
+        <Link
+          to={`/quiz/list/${packageId}`} state={{ packageTitle, courseId }}
+          className="bg-white hover:bg-slate-50 text-[#144f36] px-5 py-2 rounded-full text-sm font-bold shadow-sm transition-all inline-flex items-center gap-2"
+        >
+          ↩ Back
+        </Link>
+      </div>
 
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md border border-slate-100 overflow-hidden">
         <form onSubmit={handleSubmit} className="p-6">
           {/* Row 1: Quiz Title, Quiz Keywords, Quiz Start Date, Quiz Start Time */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-5 mb-5">

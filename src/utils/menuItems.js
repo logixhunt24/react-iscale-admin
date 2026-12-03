@@ -8,7 +8,7 @@ export const menuItems = [
   },
   {
     id: 'analytics',
-    label: 'Data Analytics',
+    label: 'Lead Generation List',
     icon: 'LineChart',
     path: '/analytics',
   },
