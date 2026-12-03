@@ -52,8 +52,7 @@ export default function AddCourseModule() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 overflow-hidden max-w-6xl mx-auto">
-        <div className="bg-[#144f36] rounded-t-2xl p-5 flex justify-between items-center shadow-md relative overflow-hidden">
+      <div className="bg-[#144f36] rounded-2xl mb-5 p-5 flex justify-between items-center shadow-md relative overflow-hidden">
           <div className="flex items-center relative z-10">
             <div className="w-1.5 h-7 bg-white rounded-full mr-4 shadow-[0_0_12px_rgba(255,255,255,0.9)] hidden sm:block"></div>
             <h2 className="text-white font-bold tracking-wide text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]">
@@ -61,6 +60,8 @@ export default function AddCourseModule() {
             </h2>
           </div>
         </div>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 overflow-hidden max-w-6xl mx-auto">
 
         <form onSubmit={handleSubmit} className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">

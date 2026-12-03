@@ -151,9 +151,7 @@ export default function CouponsList() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 overflow-hidden flex flex-col h-full w-full">
-        {/* Header - Success Story Theme */}
-        <div className="p-4 flex justify-between items-center bg-gradient-to-r from-[#144f36] to-[#1a6545] rounded-t-2xl">
+      <div className="p-4 flex justify-between items-center bg-gradient-to-r from-[#144f36] to-[#1a6545] rounded-2xl mb-5">
           <div className="flex items-center">
             <div className="w-1.5 h-6 bg-white rounded-full mr-3"></div>
             <h2 className="text-xl font-bold text-white tracking-tight">Coupons List</h2>
@@ -165,6 +163,8 @@ export default function CouponsList() {
             <span>+ Add New</span>
           </Link>
         </div>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 overflow-hidden flex flex-col w-full">
 
         <div className="p-4 flex-1 flex flex-col">
           <div className="flex flex-col sm:flex-row justify-between items-center mb-4">

@@ -231,7 +231,6 @@ export const menuItems = [
     path: '/master/coupons',
     children: [
       { id: 'coupons', label: 'Coupons', path: '/master/coupons' },
-      { id: 'module-sub-module', label: 'Module/Sub-Module', path: '/master/module-sub-module' },
       { id: 'brand-video', label: 'Brand Video', path: '/master/brand-video' },
       { id: 'student-news', label: 'Student News', path: '/master/student-news' },
       { id: 'student-testimonial', label: 'Student Testimonial', path: '/master/student-testimonial' }

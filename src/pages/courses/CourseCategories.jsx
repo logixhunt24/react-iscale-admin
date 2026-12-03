@@ -126,12 +126,13 @@ export default function CourseCategories() {
 
   return (
     <div className="animate-fade-in-up">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 transition-colors flex flex-col min-h-[600px]">
-        <CardHeader title="Category List">
+      <CardHeader className="rounded-2xl mb-5" title="Category List">
           <ThemeButton variant="white-add" to={'/courses/categories/add'}>
             + Add New
           </ThemeButton>
         </CardHeader>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 transition-colors flex flex-col min-h-[600px]">
 
         <div className="p-4 flex-1 flex flex-col">
           <div className="flex flex-col xl:flex-row justify-between xl:items-center mb-4 shrink-0 gap-4">

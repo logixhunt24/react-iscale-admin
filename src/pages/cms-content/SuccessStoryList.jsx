@@ -85,12 +85,13 @@ export default function SuccessStoryList() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 transition-colors overflow-hidden flex flex-col h-full min-h-0">
-        <CardHeader title="Success Story List">
+      <CardHeader className="rounded-2xl mb-5" title="Success Story List">
           <ThemeButton variant="white-add" to={'/success-story/add'}>
             + Add New
           </ThemeButton>
         </CardHeader>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 transition-colors overflow-hidden flex flex-col min-h-0">
 
         <div className="p-4 flex-1 flex flex-col min-h-0">
           <div className="flex flex-col sm:flex-row justify-between items-center mb-4">

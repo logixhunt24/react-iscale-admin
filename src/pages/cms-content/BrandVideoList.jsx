@@ -153,12 +153,13 @@ export default function BrandVideoList() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 overflow-hidden flex flex-col h-full w-full">
-        <CardHeader title="Brand Videos List">
+      <CardHeader className="rounded-2xl mb-5" title="Brand Videos List">
           <ThemeButton variant="white-add" to={'/master/brand-video/add'}>
             + Add New
           </ThemeButton>
         </CardHeader>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 overflow-hidden flex flex-col w-full">
 
         <div className="p-4 flex-1 flex flex-col">
           <div className="flex flex-col sm:flex-row justify-between items-center mb-4">

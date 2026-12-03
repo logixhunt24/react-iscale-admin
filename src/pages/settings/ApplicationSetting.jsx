@@ -16,6 +16,7 @@ const f = (key, extra = {}) => ({ key, label: extra.label || key, ...extra })
 const TABS = [
   {
     name: 'General Settings',
+    note: 'Application Name, Email, Mobile and Address are used on invoices and student emails, and on the website. Date Format, Time Format and Time Zone are saved but nothing uses them yet. Use " | " between several emails or numbers.',
     fields: [
       f('Application Name'),
       f('Date Format', { options: ['DD/MM/YY', 'MM/DD/YY', 'YY/MM/DD'] }),
@@ -29,6 +30,7 @@ const TABS = [
   },
   {
     name: 'Visual Settings',
+    note: 'These images are offered to the website and apps. Where one is not set, they keep their built-in image.',
     images: [
       ['App Icon', 'Preferred size 32 x 32'],
       ['App Logo', 'Preferred size 250 x 250'],
@@ -41,6 +43,7 @@ const TABS = [
   },
   {
     name: 'Social Media Settings',
+    note: 'These links appear in the website footer. Leave one empty to hide it.',
     fields: [
       f('Facebook Url'), f('Instagram Url'), f('Linkeding Url', { label: 'LinkedIn Url' }), f('Twitter Url'),
       f('Youtube Url', { label: 'YouTube Url' }), f('Whats App', { label: 'WhatsApp' }), f('Telegram'),
@@ -49,6 +52,7 @@ const TABS = [
   },
   {
     name: 'SEO Settings',
+    note: 'The title, description, keywords and author are used for the website\'s search-engine tags. Recaptcha and Analytics are saved but not connected to the website yet.',
     fields: [
       f('Application Title'),
       f('Author'),
@@ -62,14 +66,20 @@ const TABS = [
   },
   {
     name: 'Email Settings',
+    action: 'email',
     fields: [
+      f('Email Source', { options: ['Server configuration', 'These settings'], default: 'Server configuration', wide: true,
+        help: 'Server configuration = the values the server already uses (its .env file). These settings = the values on this tab. Leave on Server configuration until you have saved correct SMTP details below and tested them.' }),
       f('SMTP Host'), f('SMTP Port'), f('SMTP Username'), f('SMTP Password', { secret: true }),
       f('Mail Encryption', { options: ['SSL', 'TLS', 'None'] }), f('Mail From Name'),
     ],
   },
   {
     name: 'SMS Settings',
+    note: 'Used for the OTP text messages. The template ID and message are set by the server for each message, so they are saved here but not used.',
     fields: [
+      f('SMS Source', { options: ['Server configuration', 'These settings'], default: 'Server configuration', wide: true,
+        help: 'Server configuration = the values the server already uses (its .env file). These settings = the values on this tab. Leave on Server configuration until you have saved correct MSG91 details below and tested them.' }),
       f('Msg 91 API Url'), f('Msg 91 API Key', { secret: true }), f('Msg 91 Sender ID'),
       f('Msg 91 Templete ID', { label: 'Msg 91 Template ID' }), f('Msg 91 Title'),
       f('Msg 91 Message', { textarea: true, wide: true }),
@@ -77,8 +87,11 @@ const TABS = [
   },
   {
     name: 'Payment Settings',
+    action: 'razorpay',
     fields: [
-      f('Online Payment', { options: ['Active', 'Inactive'] }),
+      f('Payment Source', { options: ['Server configuration', 'These settings'], default: 'Server configuration', wide: true,
+        help: 'Server configuration = the values the server already uses (its .env file). These settings = the values on this tab. Leave on Server configuration until you have saved correct Razorpay keys below and tested them.' }),
+      f('Online Payment', { options: ['Active', 'Inactive'], default: 'Active', help: 'Inactive stops students from paying on the website and in the app.' }),
       f('Gateway Status', { options: ['Live Mode', 'Test Mode'] }),
       f('Razorpay Test Key'), f('Razorpay Test Secret', { secret: true }),
       f('Razorpay Live Key'), f('Razorpay Live Secret', { secret: true }),
@@ -95,6 +108,7 @@ const TABS = [
   },
   {
     name: 'Live Class',
+    note: 'Saved for later. Nothing in the app uses these values yet.',
     fields: [f('Api Key', { label: 'API Key' }), f('Api Secret', { label: 'API Secret', secret: true }), f('Email Address')],
   },
 ]
@@ -105,7 +119,8 @@ const inputClass =
 function SettingField({ field, value, changed, onChange }) {
   const [show, setShow] = useState(false)
   // keep whatever is already stored selectable, even if it is not one of the standard options
-  const options = field.options && (value && !field.options.includes(value) ? [value, ...field.options] : field.options)
+  const shown = value || field.default || ''
+  const options = field.options && (shown && !field.options.includes(shown) ? [shown, ...field.options] : field.options)
 
   return (
     <div className={field.wide ? 'md:col-span-2' : ''}>
@@ -114,8 +129,8 @@ function SettingField({ field, value, changed, onChange }) {
         {changed && <span className="ml-2 text-[11px] font-semibold text-amber-600">• not saved</span>}
       </label>
       {options ? (
-        <select value={value} onChange={(e) => onChange(e.target.value)} className={inputClass}>
-          {!value && <option value="">Select</option>}
+        <select value={shown} onChange={(e) => onChange(e.target.value)} className={inputClass}>
+          {!shown && <option value="">Select</option>}
           {options.map((o) => <option key={o} value={o}>{o}</option>)}
         </select>
       ) : field.textarea ? (
@@ -127,6 +142,7 @@ function SettingField({ field, value, changed, onChange }) {
             min={field.number ? 1 : undefined}
             step={field.number ? 'any' : undefined}
             value={value}
+            placeholder={field.default}
             onChange={(e) => onChange(e.target.value)}
             autoComplete={field.secret ? 'new-password' : 'off'}
             className={`${inputClass} ${field.secret ? 'pr-10' : ''}`}
@@ -137,6 +153,52 @@ function SettingField({ field, value, changed, onChange }) {
             </button>
           )}
         </div>
+      )}
+      {field.help && <p className="text-xs text-slate-500 mt-1.5">{field.help}</p>}
+    </div>
+  )
+}
+
+// "Send test email" / "Check Razorpay keys": use what is SAVED, so they can be checked before switching a Source over
+function TestAction({ kind, hasUnsaved }) {
+  const [to, setTo] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState(null)
+
+  const run = async () => {
+    setBusy(true)
+    setResult(null)
+    try {
+      const res = kind === 'email'
+        ? await axios.post(`${API}/test-email`, { to }, authCfg())
+        : await axios.post(`${API}/test-razorpay`, {}, authCfg())
+      setResult({ ok: true, text: res.data?.message })
+    } catch (err) {
+      setResult({ ok: false, text: err.response?.data?.message || 'The test could not be run' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="mt-6 p-4 rounded-xl border border-slate-200 bg-slate-50">
+      <h4 className="text-sm font-bold text-slate-800 mb-1">{kind === 'email' ? 'Test the email settings' : 'Test the Razorpay keys'}</h4>
+      <p className="text-xs text-slate-500 mb-3">
+        {kind === 'email'
+          ? 'Sends a real email using the saved SMTP values above, whatever "Email Source" is set to.'
+          : 'Asks Razorpay whether the saved keys for the selected Gateway Status are accepted. No payment is made.'}
+        {hasUnsaved && <span className="text-amber-600 font-semibold"> Save your changes first, the test uses the saved values.</span>}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        {kind === 'email' && (
+          <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="Send the test to, e.g. you@example.com" className={`${inputClass} md:w-80`} />
+        )}
+        <button type="button" onClick={run} disabled={busy || (kind === 'email' && !to.trim())} className="bg-[#144f36] hover:bg-[#0f3d2a] disabled:opacity-50 text-white text-sm font-bold px-4 py-2 rounded-full transition-colors">
+          {busy ? 'Testing...' : kind === 'email' ? 'Send test email' : 'Check keys'}
+        </button>
+      </div>
+      {result && (
+        <p className={`mt-3 text-sm font-semibold ${result.ok ? 'text-emerald-700' : 'text-rose-600'}`}>{result.ok ? '✓ ' : '✗ '}{result.text}</p>
       )}
     </div>
   )
@@ -286,6 +348,8 @@ export default function ApplicationSetting() {
             >
               <h3 className="text-base font-bold text-slate-800 pb-3 mb-4 border-b border-slate-100">{tab.name}</h3>
 
+              {tab.note && <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mb-4">{tab.note}</p>}
+
               {tab.images ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {tab.images.map(([key, hint]) => (
@@ -312,6 +376,8 @@ export default function ApplicationSetting() {
                   ))}
                 </div>
               )}
+
+              {tab.action && <TestAction key={tab.name} kind={tab.action} hasUnsaved={pending.length > 0} />}
 
               <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
                 <span className="text-xs text-slate-500">

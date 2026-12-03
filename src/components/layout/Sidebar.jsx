@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import * as Icons from 'lucide-react'
 import { useTheme } from '../../store/ThemeContext'
 import { menuItems } from '../../utils/menuItems'
+import { useAppSettings } from '../../hooks/useAppSettings'
 
 const Icon = ({ name, size = 18, className = '' }) => {
   const LucideIcon = Icons[name]
@@ -108,16 +109,18 @@ function MenuItem({ item, collapsed }) {
 
 export default function Sidebar() {
   const { sidebarCollapsed, setSidebarCollapsed, mobileSidebarOpen, setMobileSidebarOpen } = useTheme()
+  // App Logo from the Application Setting page; the built-in logo until one is uploaded
+  const logo = useAppSettings()?.images?.appLogo || '/logo.png'
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#144f36] text-white">
       {/* Logo */}
       <div className={`flex pt-6 pb-6 ${sidebarCollapsed ? 'flex-col items-center gap-3 px-2' : 'items-center justify-between gap-3 px-4'}`}>
         {!sidebarCollapsed ? (
-          <img src="/logo.png" alt="iScale Logo" className="h-10 object-contain bg-white rounded px-2 shadow-lg" />
+          <img src={logo} alt="iScale Logo" className="h-10 object-contain bg-white rounded px-2 shadow-lg" />
         ) : (
           <div className="w-8 h-8 bg-white rounded-md flex items-center justify-center shrink-0 shadow-lg">
-             <img src="/logo.png" alt="iScale" className="h-6 object-contain" />
+             <img src={logo} alt="iScale" className="h-6 object-contain" />
           </div>
         )}
 

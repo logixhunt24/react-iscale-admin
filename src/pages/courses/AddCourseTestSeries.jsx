@@ -93,8 +93,7 @@ export default function AddCourseTestSeries() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 transition-colors overflow-hidden w-full flex flex-col h-full">
-        <div className="p-4 bg-[#144f36] dark:bg-[#0f3d2a] rounded-t-2xl flex justify-between items-center">
+      <div className="p-4 bg-[#144f36] dark:bg-[#0f3d2a] rounded-2xl mb-5 flex justify-between items-center">
           <h2 className="text-xl font-bold tracking-tight text-white">
             {isEditing ? 'Edit Package' : 'Add New Package'} - {courseTitle}
           </h2>
@@ -105,6 +104,8 @@ export default function AddCourseTestSeries() {
             ↩ Back
           </Link>
         </div>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 transition-colors overflow-hidden w-full flex flex-col">
 
         <form onSubmit={handleSubmit} className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-5">

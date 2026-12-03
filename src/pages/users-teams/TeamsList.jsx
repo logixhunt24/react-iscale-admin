@@ -113,8 +113,7 @@ export default function TeamsList() {
 
   return (
     <div className="h-full animate-fade-in-up">
-      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 transition-colors overflow-hidden flex flex-col h-full">
-        <CardHeader title="Teams List">
+      <CardHeader className="rounded-2xl mb-5" title="Teams List">
           <ThemeButton 
             variant="white-add"
             to={'/teams/add'}
@@ -122,6 +121,8 @@ export default function TeamsList() {
             + Add Team
           </ThemeButton>
         </CardHeader>
+
+      <div className="bg-[#f6f6ff] rounded-2xl shadow-md hover:shadow-[0_8px_30px_rgba(99,102,241,0.15)] transition-shadow border border-slate-100 transition-colors overflow-hidden flex flex-col">
 
         <div className="p-4 bg-[#eef2f6]/50 border-b border-slate-200 dark:border-gray-800/50 flex flex-wrap gap-4 items-end">
           <div>
