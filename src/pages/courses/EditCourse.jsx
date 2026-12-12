@@ -7,6 +7,24 @@ import ToggleSwitch from '../../components/common/ToggleSwitch';
 import RichTextEditor from '../../components/common/RichTextEditor';
 import CardHeader from '../../components/ui/CardHeader';
 
+function ImgPreview({ file, url }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    if (!file) { setSrc(''); return; }
+    const u = URL.createObjectURL(file);
+    setSrc(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  const shown = src || url;
+  if (!shown) return null;
+  return (
+    <div className="mt-2">
+      <img src={shown} alt="Preview" className="h-28 w-auto max-w-full rounded border border-slate-200 object-contain bg-white" />
+      <p className="text-xs text-slate-500 mt-1">{src ? 'New image (not saved yet)' : 'Current image'}</p>
+    </div>
+  );
+}
+
 export default function EditCourse() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -51,6 +69,8 @@ export default function EditCourse() {
     m_course_offer_price: ''
   });
 
+  const [existingBanner, setExistingBanner] = useState('');
+  const [existingMegaBanner, setExistingMegaBanner] = useState('');
   const [bannerFile, setBannerFile] = useState(null);
   const [megaBannerFile, setMegaBannerFile] = useState(null);
   const [pdfFile, setPdfFile] = useState(null);
@@ -225,6 +245,9 @@ export default function EditCourse() {
         m_course_price: course.price ?? course.m_course_price ?? '',
         m_course_offer_price: course.offer_price ?? course.m_course_offer_price ?? ''
       });
+
+      setExistingBanner(getImageUrl(course.banner ?? course.m_course_banner ?? ''));
+      setExistingMegaBanner(getImageUrl(course.mega_banner ?? course.m_course_mega_banner ?? ''));
 
       const trainees = course.trainees ?? course.m_course_trainee ?? [];
       setSelectedInstructorIds(
@@ -581,11 +604,13 @@ export default function EditCourse() {
             <div>
               <label className="block text-[13px] font-bold text-slate-800 mb-1">Course Image (Thumbnail)</label>
               <input type="file" accept="image/*" onChange={(e) => setBannerFile(e.target.files[0])} className="w-full border border-slate-300 rounded px-3 py-1 text-sm outline-none bg-white focus:border-[#144f36]" />
+              <ImgPreview file={bannerFile} url={existingBanner} />
             </div>
             <div>
               <label className="block text-[13px] font-bold text-slate-800 mb-1">Nav Menu Card Image</label>
               <p className="text-xs text-slate-500 mb-1">Shown in the site nav's course dropdown cards instead of the banner above. Optional — falls back to the Course Image if left empty.</p>
               <input type="file" accept="image/*" onChange={(e) => setMegaBannerFile(e.target.files[0])} className="w-full border border-slate-300 rounded px-3 py-1 text-sm outline-none bg-white focus:border-[#144f36]" />
+              <ImgPreview file={megaBannerFile} url={existingMegaBanner} />
             </div>
             <div>
               <label className="block text-[13px] font-bold text-slate-800 mb-1">Course PDF</label>

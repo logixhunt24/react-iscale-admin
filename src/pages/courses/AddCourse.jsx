@@ -8,6 +8,24 @@ import { BASE_URL } from '../../config/api';
 import RichTextEditor from '../../components/common/RichTextEditor';
 import CardHeader from '../../components/ui/CardHeader';
 
+function ImgPreview({ file, url }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    if (!file) { setSrc(''); return; }
+    const u = URL.createObjectURL(file);
+    setSrc(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  const shown = src || url;
+  if (!shown) return null;
+  return (
+    <div className="mt-2">
+      <img src={shown} alt="Preview" className="h-28 w-auto max-w-full rounded border border-slate-200 object-contain bg-white" />
+      <p className="text-xs text-slate-500 mt-1">{src ? 'New image (not saved yet)' : 'Current image'}</p>
+    </div>
+  );
+}
+
 export default function AddCourse() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -476,11 +494,13 @@ export default function AddCourse() {
             <div>
               <label className="block text-[13px] font-bold text-slate-800 mb-1">Course Image (Thumbnail)</label>
               <input type="file" accept="image/*" onChange={e => setBannerFile(e.target.files[0])} className="w-full border border-slate-300 rounded px-3 py-1 text-sm outline-none bg-white focus:border-[#144f36]" />
+              <ImgPreview file={bannerFile} url={''} />
             </div>
             <div>
               <label className="block text-[13px] font-bold text-slate-800 mb-1">Nav Menu Card Image</label>
               <p className="text-xs text-slate-500 mb-1">Shown in the site nav's course dropdown cards instead of the banner above. Optional — falls back to the Course Image if left empty.</p>
               <input type="file" accept="image/*" onChange={e => setMegaBannerFile(e.target.files[0])} className="w-full border border-slate-300 rounded px-3 py-1 text-sm outline-none bg-white focus:border-[#144f36]" />
+              <ImgPreview file={megaBannerFile} url={''} />
             </div>
             <div>
               <label className="block text-[13px] font-bold text-slate-800 mb-1">Course PDF</label>
