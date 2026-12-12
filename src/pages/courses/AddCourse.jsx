@@ -493,6 +493,7 @@ export default function AddCourse() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6 items-start">
             <div>
               <label className="block text-[13px] font-bold text-slate-800 mb-1">Course Image (Thumbnail)</label>
+              <p className="text-xs text-slate-500 mb-1">Recommended size: 887 × 415 px (aspect ratio 2.14:1)</p>
               <input type="file" accept="image/*" onChange={e => setBannerFile(e.target.files[0])} className="w-full border border-slate-300 rounded px-3 py-1 text-sm outline-none bg-white focus:border-[#144f36]" />
               <ImgPreview file={bannerFile} url={''} />
             </div>
