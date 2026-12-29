@@ -141,6 +141,20 @@ const fetchCategoriesDropdown = async () => {
     }
   }
 
+  const handleToggleStatus = async (id) => {
+    try {
+      const response = await axios.patch(
+        `${BASE_URL}/myadmin/course/status/${id}`,
+        {},
+        { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
+      )
+      if (!response.data?.status) throw new Error(response.data?.message || 'Failed to update status')
+      setCourses((prev) => prev.map((c) => (c._id === id ? { ...c, m_course_status: response.data.data } : c)))
+    } catch (error) {
+      await window.customAlert(error.response?.data?.message || error.message || 'Error updating status')
+    }
+  }
+
   const handleToggleLms = async (id) => {
     try {
       const token = localStorage.getItem('token')
@@ -468,9 +482,9 @@ const fetchCategoriesDropdown = async () => {
                         }
                         
                         return (
-                          <span className={`px-3 py-1 rounded-full text-white text-xs whitespace-nowrap ${isActive ? 'bg-[#144f36]' : 'bg-gray-500'}`}>
+                          <button type="button" onClick={() => handleToggleStatus(row._id)} title={`Click to make ${isActive ? 'Inactive' : 'Active'}`} className={`px-3 py-1 rounded-full text-white text-xs whitespace-nowrap cursor-pointer transition-opacity hover:opacity-80 ${isActive ? 'bg-[#144f36]' : 'bg-gray-500'}`}>
                             {isActive ? 'Active' : 'Inactive'}
-                          </span>
+                          </button>
                         );
                       })()}
                     </td>

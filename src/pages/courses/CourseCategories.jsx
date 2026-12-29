@@ -92,6 +92,21 @@ export default function CourseCategories() {
     }
   }
 };
+  const toggleStatus = async (row) => {
+    const next = row.m_category_status === 1 ? 0 : 1
+    try {
+      const body = new FormData()
+      body.append('m_category_status', next)
+      const res = await axios.put(`${BASE_URL}/myadmin/category/update-category/${row._id}`, body, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+      })
+      if (!res.data?.status) throw new Error(res.data?.message || 'Update failed')
+      setCategories((prev) => prev.map((c) => (c._id === row._id ? { ...c, m_category_status: next } : c)))
+    } catch (error) {
+      await window.customAlert(error.response?.data?.message || error.message || 'Could not change the status')
+    }
+  }
+
   const TOTAL_ENTRIES = totalEntries
   const TOTAL_PAGES = totalPages
   const startIndex = (currentPage - 1) * entriesPerPage
@@ -245,9 +260,9 @@ export default function CourseCategories() {
                           )}
                         </td>
                         <td className="px-4 py-3 border-r border-slate-200 dark:border-gray-800/50 align-top">
-                          <span className={`px-4 py-1 rounded-full text-white text-xs ${status === 'Active' ? 'bg-[#144f36]' : 'bg-[#144f36]'}`}>
+                          <button type="button" onClick={() => toggleStatus(row)} title={`Click to make ${status === 'Active' ? 'Inactive' : 'Active'}`} className={`px-4 py-1 rounded-full text-white text-xs cursor-pointer hover:opacity-80 transition-opacity ${status === 'Active' ? 'bg-[#144f36]' : 'bg-slate-500'}`}>
                             {status}
-                          </span>
+                          </button>
                         </td>
                         <td className="px-4 py-3 align-top">
                           <div className="flex gap-2">

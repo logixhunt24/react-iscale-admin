@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import axios from 'axios'
-import { Upload, Eye, EyeOff, Image as ImageIcon } from 'lucide-react'
+import { Upload, Eye, EyeOff, Image as ImageIcon, Plus, Trash2, Search } from 'lucide-react'
 import { BASE_URL } from '../../config/api'
 import CardHeader from '../../components/ui/CardHeader'
 import ThemeButton from '../../components/common/ThemeButton'
@@ -101,9 +101,11 @@ const TABS = [
     name: 'Enrollment Popup',
     fields: [
       f('Popup Enabled', { options: ['Enable', 'Disable'], label: 'Show popup on website' }),
+      f('Popup Student Source', { options: ['Enrolled students', 'My list only', 'My list + enrolled students'], label: 'Students shown in the popup', default: 'Enrolled students' }),
       f('Popup First Delay', { number: true, label: 'First popup appears after (seconds)' }),
       f('Popup Visible Time', { number: true, label: 'Each popup stays visible for (seconds)' }),
       f('Popup Gap Time', { number: true, label: 'Wait before the next popup (seconds)' }),
+      f('Popup Students', { students: true, wide: true, label: 'My student list' }),
     ],
   },
   {
@@ -115,6 +117,71 @@ const TABS = [
 
 const inputClass =
   'w-full border border-slate-300 rounded px-3 py-2 text-sm text-slate-800 bg-white outline-none focus:border-[#144f36] focus:ring-1 focus:ring-[#144f36]'
+
+// Admin-made list of names for the enrollment popup (stored as JSON text in one setting).
+function StudentListEditor({ value, onChange }) {
+  let list = []
+  try { list = JSON.parse(value || '[]') } catch { list = [] }
+  if (!Array.isArray(list)) list = []
+  const [query, setQuery] = useState('')
+  const [found, setFound] = useState([])
+
+  const save = (next) => onChange(next.length ? JSON.stringify(next) : '')
+  const update = (i, key, v) => save(list.map((r, j) => (j === i ? { ...r, [key]: v } : r)))
+  const add = (row = { name: '', city: '', course: '' }) => save([...list, row])
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      axios.get(`${API}/enrolled-students`, { ...authCfg(), params: { search: query } })
+        .then((res) => setFound(res.data?.data || []))
+        .catch(() => setFound([]))
+    }, 250)
+    return () => clearTimeout(t)
+  }, [query])
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2">
+        {list.length === 0 && <p className="text-xs text-slate-500">No students added yet.</p>}
+        {list.map((r, i) => (
+          <div key={i} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1.4fr_auto] gap-2">
+            <input className={inputClass} placeholder="Student name" value={r.name || ''} onChange={(e) => update(i, 'name', e.target.value)} />
+            <input className={inputClass} placeholder="City (optional)" value={r.city || ''} onChange={(e) => update(i, 'city', e.target.value)} />
+            <input className={inputClass} placeholder="Course (blank = random course)" value={r.course || ''} onChange={(e) => update(i, 'course', e.target.value)} />
+            <button type="button" onClick={() => save(list.filter((_, j) => j !== i))} aria-label="Remove" className="px-3 text-rose-600 hover:bg-rose-50 rounded border border-slate-200">
+              <Trash2 size={16} />
+            </button>
+          </div>
+        ))}
+        <button type="button" onClick={() => add()} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#144f36] hover:underline">
+          <Plus size={16} /> Add student
+        </button>
+      </div>
+
+      <div className="border border-slate-200 rounded-lg p-3 bg-slate-50">
+        <p className="text-sm font-bold text-slate-800 mb-2">Or pick from enrolled students</p>
+        <div className="relative mb-2">
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input className={`${inputClass} pl-9`} placeholder="Search enrolled students by name" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        <div className="max-h-56 overflow-y-auto divide-y divide-slate-100 bg-white border border-slate-200 rounded">
+          {found.length === 0 && <p className="p-3 text-xs text-slate-500">No enrolled students found.</p>}
+          {found.map((st) => {
+            const added = list.some((r) => r.name === st.name && r.course === st.course)
+            return (
+              <div key={st.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                <span className="min-w-0 truncate"><b>{st.name}</b>{st.course && <span className="text-slate-500"> — {st.course}</span>}</span>
+                <button type="button" disabled={added} onClick={() => add({ name: st.name, city: st.city, course: st.course })} className="shrink-0 text-xs font-bold text-[#144f36] disabled:text-slate-400">
+                  {added ? 'Added' : 'Add'}
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function SettingField({ field, value, changed, onChange }) {
   const [show, setShow] = useState(false)
@@ -128,7 +195,9 @@ function SettingField({ field, value, changed, onChange }) {
         {field.label}
         {changed && <span className="ml-2 text-[11px] font-semibold text-amber-600">• not saved</span>}
       </label>
-      {options ? (
+      {field.students ? (
+        <StudentListEditor value={value} onChange={onChange} />
+      ) : options ? (
         <select value={shown} onChange={(e) => onChange(e.target.value)} className={inputClass}>
           {!shown && <option value="">Select</option>}
           {options.map((o) => <option key={o} value={o}>{o}</option>)}
