@@ -45,7 +45,7 @@ function CourseRow({ course, onDragEnd, onRemove }) {
   )
 }
 
-// Ordered course list + "add a course" picker, shared by All Programs and each category
+// Ordered course list + "add a course" picker, used by each category
 function CoursePanel({ courses, allCourses, onReorder, onDragEnd, onAdd, onRemove }) {
   const [search, setSearch] = useState('')
   const taken = new Set(courses.map((c) => c._id))
@@ -140,7 +140,7 @@ function CategoryRow({
           />
         ) : (
           <button type="button" onClick={onToggleOpen} className="flex-1 text-left font-bold text-slate-800">
-            {cat.title} <span className="text-xs font-medium text-slate-500">({cat.courses.length} courses)</span>
+            {cat.title} <span className="text-xs font-medium text-slate-500">({cat.courses.length} courses{cat.courses.some((c) => c.m_course_status !== 1) && `, ${cat.courses.filter((c) => c.m_course_status === 1).length} live on site`})</span>
           </button>
         )}
 
@@ -176,9 +176,6 @@ function CategoryRow({
 export default function MostPopular() {
   const [cats, setCats] = useState([])
   const [allCourses, setAllCourses] = useState([])
-  const [allList, setAllList] = useState([])
-  const [allConfigured, setAllConfigured] = useState(false)
-  const [allOpen, setAllOpen] = useState(true)
   const [loading, setLoading] = useState(true)
   const [openId, setOpenId] = useState(null)
   const [newTitle, setNewTitle] = useState('')
@@ -187,8 +184,6 @@ export default function MostPopular() {
   // Drag handlers run after the state update, so read the latest lists from refs
   const catsRef = useRef(cats)
   catsRef.current = cats
-  const allRef = useRef(allList)
-  allRef.current = allList
 
   const fetchAll = async () => {
     try {
@@ -198,8 +193,6 @@ export default function MostPopular() {
       ])
       setCats((catRes.data?.data || []).map((c) => ({ ...c, courses: (c.courses || []).filter(Boolean) })))
       setAllCourses(courseRes.data?.data || [])
-      setAllList((catRes.data?.all?.courses || []).filter(Boolean))
-      setAllConfigured(!!catRes.data?.all?.configured)
     } catch (err) {
       console.error('Error loading most popular:', err)
       await window.customAlert(err.response?.data?.message || 'Failed to load')
@@ -225,14 +218,6 @@ export default function MostPopular() {
       const res = await axios.put(`${API}/${id}`, patch, authCfg())
       replaceCat(res.data.data)
     } catch (err) { await fail(err) } finally { setBusyId(null) }
-  }
-
-  const saveAllPrograms = async (courses) => {
-    try {
-      const res = await axios.put(`${API}/all`, { courses: courses.map((c) => c._id) }, authCfg())
-      setAllList((res.data.all.courses || []).filter(Boolean))
-      setAllConfigured(true)
-    } catch (err) { await fail(err) }
   }
 
   const addCategory = async () => {
@@ -273,41 +258,9 @@ export default function MostPopular() {
 
         <div className="p-4 flex-1 overflow-y-auto">
           <p className="text-sm text-slate-600 mb-4">
-            These are the tabs and courses shown in the website's "Most Popular Courses" section. "All Programs" is
-            the first tab. Below it, add your own category tabs. Drag the handle to change the order of
+            These are the category tabs and courses shown in the website's "Most Popular Courses" section. Drag the handle to change the order of
             categories, and open a category to choose and order its courses.
           </p>
-
-          {!loading && (
-            <div className="bg-white border border-emerald-200 rounded-xl mb-5 shadow-sm">
-              <button type="button" onClick={() => setAllOpen((o) => !o)} className="w-full flex items-center gap-2 px-4 py-3 text-left">
-                <ChevronDown size={18} className={`text-slate-500 transition-transform ${allOpen ? 'rotate-180' : ''}`} />
-                <span className="font-bold text-slate-800">All Programs</span>
-                <span className="text-xs font-medium text-slate-500">({allList.length} courses)</span>
-                {!allConfigured && (
-                  <span className="ml-2 text-[11px] font-semibold text-amber-700 bg-amber-50 rounded-full px-2 py-0.5">
-                    Not customised yet - showing every active course
-                  </span>
-                )}
-              </button>
-              {allOpen && (
-                <div className="border-t border-slate-100 bg-slate-50 rounded-b-xl px-4 py-4">
-                  <p className="text-xs text-slate-500 mb-3">
-                    Removing a course here only hides it from All Programs. A new course you create is added
-                    here automatically, at the top.
-                  </p>
-                  <CoursePanel
-                    courses={allList}
-                    allCourses={allCourses}
-                    onReorder={setAllList}
-                    onDragEnd={() => saveAllPrograms(allRef.current)}
-                    onAdd={(c) => saveAllPrograms([...allList, c])}
-                    onRemove={(id) => saveAllPrograms(allList.filter((c) => c._id !== id))}
-                  />
-                </div>
-              )}
-            </div>
-          )}
 
           <div className="flex gap-2 mb-5">
             <input
