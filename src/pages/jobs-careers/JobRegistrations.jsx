@@ -3,6 +3,15 @@ import { Calendar, Eye, Trash2, X } from 'lucide-react'
 import axios from 'axios'
 import { BASE_URL } from '../../config/api'
 
+const SALARY_TYPES = { PA: 'per annum', PM: 'per month', PH: 'per hour' }
+
+// Experience is stored as text ("1-3", "Freshers"); older jobs may hold { min, max, label }
+const formatExperience = (exp) => {
+  if (!exp) return 'Not specified'
+  if (typeof exp === 'string') return /^\d+(\s*-\s*\d+)?$/.test(exp.trim()) ? `${exp.trim()} years` : exp
+  return [exp.min != null && exp.max != null ? `${exp.min} - ${exp.max}` : exp.min ?? exp.max, exp.label].filter(Boolean).join(' ') || 'Not specified'
+}
+
 export default function JobRegistrations() {
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(false)
@@ -25,72 +34,57 @@ export default function JobRegistrations() {
   const [selectedReg, setSelectedReg] = useState(null)
   const [loadingModal, setLoadingModal] = useState(false)
 
-  const isValidObjectId = (id) => {
-    return /^[0-9a-fA-F]{24}$/.test(id);
+  const EMPTY_FILTERS = { from_date: '', to_date: '', search: '', job_id: '', company_name: '' }
+  // What was last applied with Search / Filter; typing in a box changes `filters` only
+  const [applied, setApplied] = useState(EMPTY_FILTERS)
+
+  const isValidObjectId = (id) => /^[0-9a-fA-F]{24}$/.test(id)
+
+  // "Job ID / Title" is an id when it looks like one, otherwise a title search (done by the server)
+  const buildQuery = (f, page, limit) => {
+    const params = new URLSearchParams({ page, limit })
+    const jobText = f.job_id.trim()
+    if (f.search.trim()) params.set('search', f.search.trim())
+    if (f.company_name.trim()) params.set('company_name', f.company_name.trim())
+    if (f.from_date) params.set('from_date', f.from_date)
+    if (f.to_date) params.set('to_date', f.to_date)
+    if (jobText) params.set(isValidObjectId(jobText) ? 'job_id' : 'job_title', jobText)
+    return params.toString()
   }
 
-  const fetchData = async (overrideFilters = null, page = currentPage) => {
-    setLoading(true); 
+  const authCfg = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+
+  const fetchData = async () => {
+    setLoading(true)
     try {
-      const token = localStorage.getItem('token')
-      const activeFilters = overrideFilters || filters
-      const isJobIdValid = isValidObjectId(activeFilters.job_id)
-      
-      const queryParams = new URLSearchParams({
-        page: page,
-        limit: entriesPerPage,
-        search: activeFilters.search,
-        company_name: activeFilters.company_name,
-        from_date: activeFilters.from_date,
-        to_date: activeFilters.to_date,
-        ...(isJobIdValid && { job_id: activeFilters.job_id })
-      }).toString()
-
-      const response = await axios.get(`${BASE_URL}/myadmin/registrations/job-applications?${queryParams}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
-
+      const response = await axios.get(`${BASE_URL}/myadmin/registrations/job-applications?${buildQuery(applied, currentPage, entriesPerPage)}`, authCfg())
       if (response.data.status) {
-        let rawData = response.data.data || []
-
-        // If job_id filter is specified but is NOT a valid ObjectId, we filter client-side by job_title / ID
-        if (activeFilters.job_id && !isJobIdValid) {
-          const searchVal = activeFilters.job_id.toLowerCase().trim()
-          rawData = rawData.filter(row => {
-            const jobTitle = row.job_id?.job_title || ''
-            const jobId = row.job_id?._id || ''
-            const jobCode = row.job_id?.job_code || ''
-            return jobTitle.toLowerCase().includes(searchVal) || 
-                   jobId.toLowerCase().includes(searchVal) ||
-                   jobCode.toLowerCase().includes(searchVal)
-          })
-        }
-
-        setData(rawData)
+        setData(response.data.data || [])
         setTotalPages(response.data.total_pages || 1)
         setTotalEntries(response.data.total_records || 0)
       }
     } catch (err) {
       console.error('Error fetching job applications:', err)
+      setData([])
+      await window.customAlert(err.response?.data?.message || 'Failed to load job applications')
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
-    fetchData(null, currentPage)
-  }, [currentPage, entriesPerPage])
+    fetchData()
+  }, [currentPage, entriesPerPage, applied])
 
   const handleSearchClick = () => {
     setCurrentPage(1)
-    fetchData(filters, 1)
+    setApplied({ ...filters })
   }
 
   const handleReset = () => {
-    const emptyFilters = { from_date: '', to_date: '', search: '', job_id: '', company_name: '' }
-    setFilters(emptyFilters)
+    setFilters(EMPTY_FILTERS)
     setCurrentPage(1)
-    fetchData(emptyFilters, 1)
+    setApplied(EMPTY_FILTERS)
   }
 
   const handleDelete = async (id) => {
@@ -104,7 +98,7 @@ export default function JobRegistrations() {
 
       if (response.data.status) {
         await window.customAlert(response.data.message || 'Deleted successfully')
-        fetchData(filters, currentPage)
+        fetchData()
       } else {
         await window.customAlert(response.data.message || 'Failed to delete')
       }
@@ -164,38 +158,42 @@ export default function JobRegistrations() {
     setCurrentPage(1)
   }
 
+  // Exports every application matching the applied filters, not just the page on screen
   const handleExport = async () => {
-    if (!data || data.length === 0) {
-      await window.customAlert("No data to export");
-      return;
+    try {
+      const response = await axios.get(`${BASE_URL}/myadmin/registrations/job-applications?${buildQuery(applied, 1, 100000)}`, authCfg())
+      const rows = response.data?.data || []
+      if (!rows.length) {
+        await window.customAlert('No data to export')
+        return
+      }
+      const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+      const headers = ['S.No.', 'Candidate Name', 'Mobile', 'Email', 'Job Title', 'Company Name', 'Location', 'Salary Range', 'Applied Date']
+      const lines = [headers.map(cell).join(',')]
+      rows.forEach((row, index) => {
+        lines.push([
+          index + 1,
+          `${row.user_id?.c_first_name || ''} ${row.user_id?.c_last_name || ''}`.trim(),
+          row.user_id?.c_contact,
+          row.user_id?.c_email,
+          row.job_id?.job_title,
+          row.job_id?.company_name,
+          row.job_id?.job_locations?.join('; ') || 'N/A',
+          `${row.job_id?.salary?.min ?? ''} - ${row.job_id?.salary?.max ?? ''}`,
+          new Date(row.applied_at).toLocaleDateString('en-IN'),
+        ].map(cell).join(','))
+      })
+      const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }))
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'job_applications.csv'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      await window.customAlert(err.response?.data?.message || 'Failed to export')
     }
-    
-    const headers = ['S.No.', 'Candidate Name', 'Mobile', 'Email', 'Job Title', 'Company Name', 'Location', 'Salary Range', 'Applied Date'];
-    const csvRows = [headers.join(',')];
-    
-    data.forEach((row, index) => {
-      const values = [
-        startIndex + index + 1,
-        `"${row.user_id?.c_first_name || ''} ${row.user_id?.c_last_name || ''}"`,
-        `"${row.user_id?.c_contact || ''}"`,
-        `"${row.user_id?.c_email || ''}"`,
-        `"${row.job_id?.job_title || ''}"`,
-        `"${row.job_id?.company_name || ''}"`,
-        `"${row.job_id?.job_locations?.join('; ') || 'N/A'}"`,
-        `"${row.job_id?.salary?.min || ''} - ${row.job_id?.salary?.max || ''}"`,
-        `"${new Date(row.applied_at).toLocaleDateString()}"`
-      ];
-      csvRows.push(values.join(','));
-    });
-    
-    const csvContent = "data:text/csv;charset=utf-8," + csvRows.join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", "job_applications.csv");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
   }
 
   return (
@@ -230,7 +228,7 @@ export default function JobRegistrations() {
             <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">Job ID / Title</label>
             <input 
               type="text" 
-              placeholder="Search by job ID or Title..." 
+              placeholder="Search by job ID or Title..." onKeyDown={(e) => { if (e.key === 'Enter') handleSearchClick() }} 
               value={filters.job_id}
               onChange={(e) => setFilters({...filters, job_id: e.target.value})}
               className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-[#144f36] focus:ring-1 focus:ring-[#144f36]" 
@@ -240,17 +238,17 @@ export default function JobRegistrations() {
             <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">Company Name</label>
             <input 
               type="text" 
-              placeholder="Search Company..." 
+              placeholder="Search Company..." onKeyDown={(e) => { if (e.key === 'Enter') handleSearchClick() }} 
               value={filters.company_name}
               onChange={(e) => setFilters({...filters, company_name: e.target.value})}
               className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-[#144f36] focus:ring-1 focus:ring-[#144f36]" 
             />
           </div>
           <div className="w-full">
-            <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">Search (User)</label>
+            <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">Search</label>
             <input 
               type="text" 
-              placeholder="Search Name/Email..." 
+              placeholder="Name, email or mobile..." onKeyDown={(e) => { if (e.key === 'Enter') handleSearchClick() }} 
               value={filters.search}
               onChange={(e) => setFilters({...filters, search: e.target.value})}
               className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-[#144f36] focus:ring-1 focus:ring-[#144f36]" 
@@ -301,7 +299,7 @@ export default function JobRegistrations() {
                   <th className="px-3 py-3 font-semibold text-xs border-r border-slate-200 dark:border-gray-800/50 align-top">Company Name</th>
                   <th className="px-3 py-3 font-semibold text-xs border-r border-slate-200 dark:border-gray-800/50 align-top">Location</th>
                   <th className="px-3 py-3 font-semibold text-xs border-r border-slate-200 dark:border-gray-800/50 align-top">Salary Range</th>
-                  <th className="px-3 py-3 font-semibold text-xs border-r border-slate-200 dark:border-gray-800/50 align-top w-20">Applied Date</th>
+                  <th className="px-3 py-3 font-semibold text-xs border-r border-slate-200 dark:border-gray-800/50 align-top whitespace-nowrap">Applied Date</th>
                   <th className="px-3 py-3 font-semibold text-xs align-top">Action</th>
                 </tr>
               </thead>
@@ -330,7 +328,7 @@ export default function JobRegistrations() {
                       ₹{row.job_id?.salary?.min} - ₹{row.job_id?.salary?.max}
                     </td>
                     <td className="px-3 py-3 text-xs border-r border-slate-200 dark:border-gray-800/50">
-                      <div className="w-10 break-words">{new Date(row.applied_at).toLocaleDateString()}</div>
+                      <div className="whitespace-nowrap">{new Date(row.applied_at).toLocaleDateString('en-IN')}</div>
                     </td>
                     <td className="px-3 py-3 text-xs">
                       <div className="flex gap-2">
@@ -467,13 +465,13 @@ export default function JobRegistrations() {
                         <div>
                           <p className="text-slate-500 dark:text-slate-400 text-xs mb-1">Experience Required</p>
                           <p className="font-medium text-slate-800 dark:text-slate-200">
-                            {selectedReg.job_id?.experience?.min} - {selectedReg.job_id?.experience?.max} {selectedReg.job_id?.experience?.label}
+                            {formatExperience(selectedReg.job_id?.experience)}
                           </p>
                         </div>
                         <div>
                           <p className="text-slate-500 dark:text-slate-400 text-xs mb-1">Salary Range</p>
                           <p className="font-medium text-slate-800 dark:text-slate-200">
-                            ₹{selectedReg.job_id?.salary?.min} - ₹{selectedReg.job_id?.salary?.max} <span className="text-xs text-slate-500">({selectedReg.job_id?.salary_type?.replace('_', ' ')})</span>
+                            ₹{selectedReg.job_id?.salary?.min} - ₹{selectedReg.job_id?.salary?.max} <span className="text-xs text-slate-500">({SALARY_TYPES[selectedReg.job_id?.salary_type] || selectedReg.job_id?.salary_type})</span>
                           </p>
                         </div>
                         <div>
@@ -496,8 +494,8 @@ export default function JobRegistrations() {
                         )}
                         <div>
                           <p className="text-slate-500 dark:text-slate-400 text-xs mb-1">Description</p>
-                          <p className="font-medium text-slate-800 dark:text-slate-200 text-xs italic">
-                            "{selectedReg.job_id?.job_description}"
+                          <p className="font-medium text-slate-800 dark:text-slate-200 text-xs whitespace-pre-line max-h-40 overflow-y-auto">
+                            {String(selectedReg.job_id?.job_description || '').replace(/<\/(p|div|li|h[1-6])>|<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim() || 'N/A'}
                           </p>
                         </div>
                       </div>

@@ -1,9 +1,10 @@
-import { useNavigate, useParams, useLocation, Link } from 'react-router-dom'
+import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import axios from 'axios'
 import { BASE_URL } from '../../config/api'
 import { getImageUrl } from '../../utils/imageUtils'
 import { Image, Play, Grid, MoreHorizontal } from 'lucide-react'
+import RichTextEditor from '../../components/common/RichTextEditor'
 
 // Experience is free text now (e.g. "0", "2", "1-3"); older records may
 // still hold a {min, max} object, so read either shape into the input.
@@ -12,10 +13,16 @@ const experienceToText = (exp) => {
   return exp == null ? '' : String(exp)
 }
 
+const toEditorHtml = (text) => {
+  const t = String(text || '')
+  if (/<\/?(p|br|ul|ol|li|h[1-6]|div|strong|b|em|i|u|span|table|a)\b/i.test(t)) return t
+  const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return t.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join('')
+}
+
 export default function AddJobUpdate() {
   const navigate = useNavigate()
   const { id } = useParams()
-  const location = useLocation()
 
   const [backendError, setBackendError] = useState(null)
   const [enumHints, setEnumHints] = useState([])
@@ -34,7 +41,8 @@ export default function AddJobUpdate() {
     job_description: '',
     apply_link: '',
     linkedin: '',
-    job_order: ''
+    job_order: '',
+    last_date: ''
   })
 
   const handleChange = (e) => {
@@ -76,10 +84,11 @@ export default function AddJobUpdate() {
             salaryFrom: job.salary?.min?.toString() || '',
             salaryTo: job.salary?.max?.toString() || '',
             salary_type: normalizeSalaryType(job.salary_type),
-            job_description: job.job_description || '',
+            job_description: toEditorHtml(job.job_description),
             apply_link: job.application_link || job.apply_link || '',
             linkedin: job.company_social_links?.linkedin || job.social_links?.linkedin || '',
-            job_order: (job.order ?? job.job_order ?? '').toString()
+            job_order: (job.order ?? job.job_order ?? '').toString(),
+            last_date: job.last_date_to_apply ? String(job.last_date_to_apply).slice(0, 10) : ''
           })
           setExistingLogo(job.company_logo || '')
         }
@@ -91,28 +100,9 @@ export default function AddJobUpdate() {
       }
     }
 
-    if (id) {
-      if (location.state?.jobData) {
-        const job = location.state.jobData
-        setFormData({
-          job_title: job.job_title || '',
-          company_name: job.company_name || '',
-          location: job.job_locations?.[0] || '',
-          experience: experienceToText(job.experience),
-          salaryFrom: job.salary?.min?.toString() || '',
-          salaryTo: job.salary?.max?.toString() || '',
-          salary_type: normalizeSalaryType(job.salary_type),
-          job_description: job.job_description || '',
-          apply_link: job.application_link || job.apply_link || '',
-          linkedin: job.company_social_links?.linkedin || job.social_links?.linkedin || '',
-          job_order: (job.order ?? job.job_order ?? '').toString()
-        })
-        setExistingLogo(job.company_logo || '')
-      } else {
-        fetchJob()
-      }
-    }
-  }, [id, location.state])
+    // Always load the full job: the list rows leave out the description and last date.
+    if (id) fetchJob()
+  }, [id])
 
   useEffect(() => {
     const fetchJobTitles = async () => {
@@ -171,6 +161,7 @@ export default function AddJobUpdate() {
       payload.append('apply_link', formData.apply_link)
       payload.append('linkedin', formData.linkedin)
       payload.append('order', Number(formData.job_order) || 0)
+      payload.append('last_date_to_apply', formData.last_date)
       // Only default a brand-new job to Active; editing an existing job must
       // not silently reactivate one an admin has deliberately deactivated.
       if (!id) payload.append('status', '1')
@@ -284,18 +275,14 @@ export default function AddJobUpdate() {
 
           <div className="mb-6">
             <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">Job Description</label>
-            <div className="border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded overflow-hidden">
-              <textarea
-                name="job_description"
-                value={formData.job_description}
-                onChange={handleChange}
-                className="w-full h-48 p-4 bg-[#f6f6ff] dark:bg-[#1f1b2e] outline-none text-sm resize-none"
-                placeholder="Write the job description that outlines the main duties involved in a job..."
-              ></textarea>
-            </div>
+            <RichTextEditor
+              value={formData.job_description}
+              placeholder="Write the job description that outlines the main duties involved in a job..."
+              onChange={(html) => setFormData((prev) => ({ ...prev, job_description: html }))}
+            />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             <div>
               <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">Company <span className="text-red-500">*</span></label>
               <input 
@@ -317,6 +304,17 @@ export default function AddJobUpdate() {
                 className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-[#144f36] focus:ring-1 focus:ring-[#144f36]"
               />
               <p className="text-xs text-slate-500 mt-1">Years of experience required — 0 shows as "Fresher", a number or range (2, 1-3, 3+) as "Yrs Exp". Leave empty to hide it on the site.</p>
+            </div>
+            <div>
+              <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">Last Date to Apply</label>
+              <input
+                type="date"
+                name="last_date"
+                value={formData.last_date}
+                onChange={handleChange}
+                onClick={(e) => e.target.showPicker?.()}
+                className="w-full border border-slate-300 dark:border-gray-700 bg-[#f6f6ff] dark:bg-[#13111c] text-slate-700 dark:text-slate-300 rounded px-3 py-2 text-sm outline-none focus:border-[#144f36] focus:ring-1 focus:ring-[#144f36]"
+              />
             </div>
             <div>
               <label className="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">Location <span className="text-red-500">*</span></label>
