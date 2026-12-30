@@ -7,7 +7,7 @@ import ThemeButton from '../../components/common/ThemeButton'
 
 const API = `${BASE_URL}/myadmin/featured-review`
 const authCfg = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
-const EMPTY = { name: '', designation: '', rating: 5, text: '' }
+const EMPTY = { name: '', designation: '', rating: 5, text: '', youtube_url: '' }
 const mediaUrl = (u) => (!u ? '' : /^https?:/.test(u) ? u : `${BASE_URL}/${String(u).replace(/^\/+/, '')}`)
 const inputClass = 'w-full border border-slate-300 rounded px-3 py-2 text-sm outline-none bg-white focus:border-[#144f36]'
 
@@ -86,7 +86,7 @@ export default function ReviewsList() {
 
   const edit = (r) => {
     setEditId(r._id)
-    setForm({ name: r.name, designation: r.designation || '', rating: r.rating, text: r.text })
+    setForm({ name: r.name, designation: r.designation || '', rating: r.rating, text: r.text, youtube_url: r.youtube_url || '' })
     setPhoto(null)
     setCurrentPhoto(r.image || '')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -120,6 +120,10 @@ export default function ReviewsList() {
             </div>
           </div>
           <div className="md:col-span-2">
+            <label className="block text-[13px] font-bold text-slate-800 mb-1">Success Story YouTube URL (optional)</label>
+            <input className={inputClass} value={form.youtube_url} onChange={(e) => set('youtube_url', e.target.value)} placeholder="https://www.youtube.com/watch?v=..." />
+          </div>
+          <div className="md:col-span-2">
             <label className="block text-[13px] font-bold text-slate-800 mb-1">Review <span className="text-red-500">*</span></label>
             <textarea rows={4} className={inputClass} value={form.text} onChange={(e) => set('text', e.target.value)} placeholder="What the student said about the course" />
           </div>
@@ -144,7 +148,7 @@ export default function ReviewsList() {
               ) : reviews.map((r, i) => (
                 <tr key={r._id} className="border-b border-slate-100 hover:bg-[#eaf3f8]/60">
                   <td className="px-3 py-3 align-top">{i + 1}</td>
-                  <td className="px-3 py-3 align-top"><div className="flex items-center gap-2">{r.image && <img src={mediaUrl(r.image)} alt="" className="w-8 h-8 rounded-full object-cover" />}<span className="font-semibold">{r.name}</span></div><div className="text-xs text-slate-500">{r.designation}</div></td>
+                  <td className="px-3 py-3 align-top"><div className="flex items-center gap-2">{r.image && <img src={mediaUrl(r.image)} alt="" className="w-8 h-8 rounded-full object-cover" />}<span className="font-semibold">{r.name}</span></div><div className="text-xs text-slate-500">{r.designation}</div>{r.youtube_url && <a href={r.youtube_url} target="_blank" rel="noreferrer" className="text-xs text-blue-600 hover:underline">Success story video</a>}</td>
                   <td className="px-3 py-3 align-top"><Stars value={r.rating} /></td>
                   <td className="px-3 py-3 align-top max-w-md"><p className="line-clamp-3">{r.text}</p></td>
                   <td className="px-3 py-3 align-top">
