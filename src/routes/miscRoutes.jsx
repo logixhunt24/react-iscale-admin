@@ -12,8 +12,10 @@ import SubjectRatings from '../pages/misc/SubjectRatings'
 import AddSubjectRating from '../pages/misc/AddSubjectRating'
 import SendNotification from '../pages/misc/SendNotification'
 import ContactQueriesList from '../pages/misc/ContactQueriesList'
+import ReviewsList from '../pages/reviews/ReviewsList'
 
 const miscRoutes = [
+  <Route key="reviews" path="/reviews" element={<ReviewsList />} />,
   <Route key="dashboard" path="/" element={<Dashboard />} />,
   <Route key="registrations" path="/registrations" element={<Registrations />} />,
   <Route key="registrations-course" path="/registrations/course" element={<Registrations />} />,

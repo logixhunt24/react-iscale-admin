@@ -6,9 +6,11 @@ import { BASE_URL } from '../../config/api'
 import { getImageUrl } from '../../utils/imageUtils'
 import ThemeButton from '../../components/common/ThemeButton'
 import CardHeader from '../../components/ui/CardHeader'
+import CourseReviewPicker from '../reviews/CourseReviewPicker'
 export default function AllCourses() {
   const navigate = useNavigate()
   const [courses, setCourses] = useState([])
+  const [reviewCourse, setReviewCourse] = useState(null)
   const [totalEntries, setTotalEntries] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
   const [loading, setLoading] = useState(true)
@@ -378,13 +380,14 @@ const fetchCategoriesDropdown = async () => {
                   <th className="px-3 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">Status</th>
                   <th className="px-3 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">LMS</th>
                   <th className="px-3 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">Card Badge</th>
+                  <th className="px-3 py-3 font-bold border-r border-slate-200 dark:border-gray-800/50 whitespace-nowrap">Review</th>
                   <th className="px-3 py-3 font-bold whitespace-nowrap">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
                   <tr>
-                    <td colSpan="19" className="text-center py-8">Loading...</td>
+                    <td colSpan="20" className="text-center py-8">Loading...</td>
                   </tr>
                 ) : currentData.map((row, index) => (
                   <tr key={row._id} className="border-b border-slate-200 dark:border-gray-800/50 hover:bg-[#eaf3f8]/60 dark:hover:bg-indigo-900/20 transition-all duration-200 group">
@@ -519,6 +522,16 @@ const fetchCategoriesDropdown = async () => {
                         )}
                       </div>
                     </td>
+                    <td className="px-3 py-3 border-r border-slate-200 dark:border-gray-800/50 align-middle">
+                      <button
+                        type="button"
+                        onClick={() => setReviewCourse(row)}
+                        title="Choose the reviews shown on this course's page"
+                        className="bg-[#144f36] text-white px-3 py-1 rounded-full text-xs font-medium hover:bg-[#0f3d2a] transition-colors whitespace-nowrap"
+                      >
+                        {(row.featured_review_ids || []).length} selected
+                      </button>
+                    </td>
                     <td className="px-3 py-3 align-middle">
                       <div className="flex gap-1.5">
                       <Link to={`/courses/view/${row._id}`} state={{ courseData: row }} className="inline-block bg-[#144f36] text-white p-1.5 rounded hover:bg-[#0f3d2a] transition-colors">
@@ -536,7 +549,7 @@ const fetchCategoriesDropdown = async () => {
                 ))}
                 {currentData.length === 0 && (
                   <tr>
-                    <td colSpan="19" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
+                    <td colSpan="20" className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
                       No Data Available In Table
                     </td>
                   </tr>
@@ -615,6 +628,16 @@ const fetchCategoriesDropdown = async () => {
             </div>
           </div>
         </div>
+      )}
+      {reviewCourse && (
+        <CourseReviewPicker
+          course={reviewCourse}
+          onClose={() => setReviewCourse(null)}
+          onSaved={(ids) => {
+            setCourses((prev) => prev.map((c) => (c._id === reviewCourse._id ? { ...c, featured_review_ids: ids } : c)))
+            setReviewCourse(null)
+          }}
+        />
       )}
     </div>
   )

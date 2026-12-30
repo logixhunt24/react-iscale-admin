@@ -210,6 +210,7 @@ export const menuItems = [
       { id: 'placement-talks', label: 'Placement Talks', path: '/placement-talks' },
       { id: 'our-allied', label: 'Our Allied', path: '/our-allied' },
       { id: 'our-clients', label: 'Our Clients', path: '/our-clients' },
+      { id: 'reviews', label: 'Reviews', path: '/reviews' },
       { id: 'career-fit', label: 'Career Fit', path: '/career-fit' },
       { id: 'hiring-destinations', label: 'Hiring Destinations', path: '/career-fit/hiring-destinations' }
     ]
